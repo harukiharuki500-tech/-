@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="mn" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhysicsIQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#050814;--bg2:#0a0f1e;--bg3:#0f1629;
+--card:#0d1433cc;--card2:#111827cc;
+--border:#1e3a5f;--border2:#2a4a7f;
+--text:#e8f4fd;--text2:#94a3b8;--text3:#64748b;
+--blue:#00d4ff;--purple:#a855f7;--pink:#ec4899;
+--green:#10b981;--red:#ef4444;--orange:#f59e0b;
+--neon:#00d4ff;--neon2:#7c3aed;
+--glow:0 0 20px #00d4ff44,0 0 40px #00d4ff22;
+--shadow:0 8px 32px rgba(0,0,0,0.4);
+--radius:16px;--radius2:12px;--radius3:8px;
+--trans:all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"]{
+--bg:#f0f4ff;--bg2:#e8eeff;--bg3:#dde5ff;
+--card:#ffffffcc;--card2:#f8faffcc;
+--border:#c7d7f5;--border2:#a5c0ef;
+--text:#1e293b;--text2:#475569;--text3:#94a3b8;
+--blue:#0070cc;--purple:#7c3aed;--pink:#db2777;
+--green:#059669;--red:#dc2626;--orange:#d97706;
+--neon:#0070cc;--neon2:#7c3aed;
+--glow:0 0 20px #0070cc33;
+--shadow:0 8px 32px rgba(0,0,0,0.12);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:var(--trans)}
+#particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.5}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:64px;background:var(--card);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.nav-brand{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:800;color:var(--text)}
+.nav-icon{color:var(--blue);font-size:1.4rem}
+.spin{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.neon-text{color:var(--blue);text-shadow:0 0 10px var(--blue),0 0 20px var(--blue)}
+.nav-links{display:flex;gap:4px}
+.nav-link{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius3);color:var(--text2);text-decoration:none;font-size:0.85rem;font-weight:500;transition:var(--trans)}
+.nav-link:hover,.nav-link.active{background:linear-gradient(135deg,#00d4ff22,#a855f722);color:var(--blue);box-shadow:var(--glow)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.streak-badge{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f59e0b22,#ef444422);border:1px solid #f59e0b44;padding:6px 12px;border-radius:20px;color:#f59e0b;font-weight:700;font-size:0.85rem}
+.theme-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1rem;transition:var(--trans);display:flex;align-items:center;justify-content:center}
+.theme-btn:hover{border-color:var(--blue);color:var(--blue);box-shadow:var(--glow)}
+.page{position:relative;z-index:1;padding:80px 20px 40px;min-height:100vh;display:none}
+.page.active{display:block;animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.glass-card{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:var(--trans)}
+.glass-card:hover{border-color:var(--border2);box-shadow:var(--shadow),var(--glow)}
+.hero{max-width:1100px;margin:0 auto 60px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f59e0b22,#f59e0b11);border:1px solid #f59e0b44;color:#f59e0b;padding:6px 16px;border-radius:20px;font-size:0.8rem;font-weight:600;margin-bottom:16px}
+.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.15;margin-bottom:12px}
+.gradient-text{background:linear-gradient(135deg,var(--blue),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{color:var(--text2);margin-bottom:28px;font-size:1rem}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--neon2));color:#fff;border:none;padding:12px 24px;border-radius:var(--radius2);font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 20px #00d4ff33}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px #00d4ff55}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text);padding:12px 24px;border-radius:var(--radius2);font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:8px}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);box-shadow:var(--glow)}
+.btn-full{width:100%;justify-content:center}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;padding:12px 24px;border-radius:var(--radius2);font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:8px}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 8px 20px #ef444444}
+.hero-stats{display:flex;gap:24px}
+.hstat{text-align:center}
+.hstat-num{font-size:1.5rem;font-weight:800;color:var(--blue)}
+.hstat-lbl{font-size:0.75rem;color:var(--text2)}
+.atom-container{position:relative;width:280px;height:280px;margin:0 auto}
+.nucleus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,var(--blue),var(--purple));box-shadow:0 0 30px var(--blue),0 0 60px var(--purple);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;z-index:2}
+.orbit{position:absolute;top:50%;left:50%;border:1px solid var(--border2);border-radius:50%;transform-style:preserve-3d}
+.o1{width:120px;height:120px;margin:-60px 0 0 -60px;animation:orb1 3s linear infinite}
+.o2{width:180px;height:180px;margin:-90px 0 0 -90px;animation:orb2 5s linear infinite;border-color:#a855f744}
+.o3{width:250px;height:250px;margin:-125px 0 0 -125px;animation:orb3 7s linear infinite;border-color:#ec489944}
+@keyframes orb1{to{transform:rotate(360deg)}}
+@keyframes orb2{to{transform:rotate(-360deg)}}
+@keyframes orb3{to{transform:rotate(360deg)}}
+.electron{position:absolute;top:-6px;left:50%;margin-left:-6px;width:12px;height:12px;border-radius:50%}
+.e1{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.e2{background:var(--purple);box-shadow:0 0 10px var(--purple)}
+.e3{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.section{max-width:1100px;margin:0 auto 48px}
+.section-title{font-size:1.3rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.section-title i{color:var(--blue)}
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.cat-card{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);padding:20px 16px;text-align:center;cursor:pointer;transition:var(--trans)}
+.cat-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:var(--shadow),var(--glow)}
+.cat-icon{font-size:2rem;margin-bottom:10px}
+.cat-name{font-size:0.85rem;font-weight:600;color:var(--text)}
+.cat-count{font-size:0.75rem;color:var(--text2);margin-top:4px}
+.daily-section{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px;margin:0 auto 48px}
+.daily-card,.motiv-card{min-height:120px}
+.daily-header{font-weight:700;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.daily-formula{font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:6px}
+.daily-name{font-size:0.85rem;color:var(--text2)}
+.motiv-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.motiv-icon{font-size:2rem;color:var(--orange);margin-bottom:10px}
+.motiv-text{color:var(--text2);font-size:0.9rem;font-style:italic}
+.page-header{max-width:1100px;margin:0 auto 28px;text-align:center}
+.page-header h2{font-size:1.8rem;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px;justify-content:center}
+.page-header h2 i{color:var(--blue)}
+.page-header p{color:var(--text2)}
+.search-wrap{max-width:600px;margin:0 auto 24px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:0 16px;backdrop-filter:blur(20px)}
+.search-wrap i{color:var(--text3)}
+.search-wrap input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'Poppins',sans-serif;font-size:0.9rem;padding:14px 0}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-wrap button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:0.9rem;padding:4px}
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:1100px;margin:0 auto 28px}
+.filter-tab{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-family:'Poppins',sans-serif;font-size:0.8rem;font-weight:500;cursor:pointer;transition:var(--trans)}
+.filter-tab:hover,.filter-tab.active{background:linear-gradient(135deg,var(--blue),var(--neon2));border-color:transparent;color:#fff;box-shadow:0 4px 15px #00d4ff33}
+.formulas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;max-width:1100px;margin:0 auto}
+.formula-card{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:var(--trans);position:relative;overflow:hidden}
+.formula-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--purple))}
+.formula-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:var(--shadow),var(--glow)}
+.formula-cat-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:0.7rem;font-weight:600;margin-bottom:10px}
+.formula-name{font-size:0.95rem;font-weight:700;margin-bottom:10px;color:var(--text)}
+.formula-eq{font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px;font-family:monospace}
+.formula-desc{font-size:0.8rem;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.formula-unit{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--bg3);border-radius:10px;font-size:0.75rem;color:var(--text3)}
+.quiz-start{max-width:500px;margin:0 auto;padding-top:20px}
+.quiz-start-card{text-align:center}
+.quiz-big-icon{font-size:3.5rem;margin-bottom:16px;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.quiz-start-card h2{font-size:1.6rem;font-weight:800;margin-bottom:8px}
+.quiz-start-card p{color:var(--text2);margin-bottom:24px}
+.quiz-settings{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.setting-row{display:flex;flex-direction:column;gap:6px;text-align:left}
+.setting-row label{font-size:0.85rem;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px}
+.setting-row select{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:var(--radius3);font-family:'Poppins',sans-serif;font-size:0.9rem;cursor:pointer;outline:none;transition:var(--trans)}
+.setting-row select:focus{border-color:var(--blue)}
+.quiz-active{max-width:700px;margin:0 auto}
+.quiz-top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.quiz-info{display:flex;gap:12px;flex-wrap:wrap}
+.quiz-info span{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:20px;font-size:0.8rem;font-weight:600}
+.timer-wrap{position:relative;width:60px;height:60px}
+.timer-svg{width:60px;height:60px;transform:rotate(-90deg)}
+.timer-bg{fill:none;stroke:var(--border);stroke-width:4}
+.timer-arc{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-dasharray:163;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+#timerNum{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.85rem;font-weight:700;color:var(--text)}
+.progress-bar-wrap{height:6px;background:var(--border);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width 0.5s ease}
+.quiz-card{padding:28px}
+.q-number{font-size:0.8rem;color:var(--blue);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.q-text{font-size:1.1rem;font-weight:600;line-height:1.6;margin-bottom:24px;color:var(--text)}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice-btn{background:var(--bg2);border:2px solid var(--border);color:var(--text);padding:14px 18px;border-radius:var(--radius2);font-family:'Poppins',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:var(--trans);text-align:left;display:flex;align-items:center;gap:12px}
+.choice-btn:hover:not(:disabled){border-color:var(--blue);background:linear-gradient(135deg,#00d4ff11,#a855f711);transform:translateX(4px)}
+.choice-btn.correct{border-color:var(--green)!important;background:linear-gradient(135deg,#10b98122,#10b98111)!important;color:var(--green)!important;box-shadow:0 0 20px #10b98133}
+.choice-btn.wrong{border-color:var(--red)!important;background:linear-gradient(135deg,#ef444422,#ef444411)!important;color:var(--red)!important;box-shadow:0 0 20px #ef444433}
+.choice-btn:disabled{cursor:not-allowed}
+.choice-label{min-width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0}
+.choice-btn.correct .choice-label{background:var(--green);color:#fff}
+.choice-btn.wrong .choice-label{background:var(--red);color:#fff}
+.explanation{margin-top:16px;padding:16px;background:linear-gradient(135deg,#00d4ff11,#a855f711);border:1px solid var(--border2);border-radius:var(--radius2);font-size:0.85rem;line-height:1.6;color:var(--text2)}
+.explanation strong{color:var(--blue)}
+.btn-next{margin-top:16px;width:100%;justify-content:center}
+.quiz-result{max-width:500px;margin:0 auto;padding-top:20px}
+.result-card{text-align:center}
+.result-icon{font-size:4rem;margin-bottom:16px}
+.result-card h2{font-size:1.5rem;font-weight:800;margin-bottom:16px}
+.result-score{font-size:3rem;font-weight:900;margin-bottom:16px;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.result-stat{display:flex;flex-direction:column;align-items:center;padding:10px 16px;background:var(--bg2);border-radius:var(--radius2);min-width:80px}
+.result-stat-num{font-size:1.3rem;font-weight:800}
+.result-stat-lbl{font-size:0.7rem;color:var(--text2);margin-top:2px}
+.result-bar-wrap{height:10px;background:var(--border);border-radius:5px;margin-bottom:16px;overflow:hidden}
+.result-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:5px;transition:width 1s ease}
+.result-msg{padding:12px 16px;border-radius:var(--radius2);background:linear-gradient(135deg,var(--bg2),var(--bg3));font-size:0.9rem;color:var(--text2);margin-bottom:20px;font-style:italic}
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1100px;margin:0 auto 40px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;backdrop-filter:blur(20px);transition:var(--trans)}
+.stat-card:hover{border-color:var(--border2);box-shadow:var(--shadow),var(--glow)}
+.stat-icon{font-size:1.8rem;margin-bottom:10px}
+.stat-num{font-size:2rem;font-weight:900;margin-bottom:4px}
+.stat-lbl{font-size:0.8rem;color:var(--text2)}
+.history-list{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.history-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px)}
+.history-left{display:flex;flex-direction:column;gap:4px}
+.history-title{font-weight:600;font-size:0.9rem}
+.history-date{font-size:0.75rem;color:var(--text3)}
+.history-score{font-size:1.1rem;font-weight:800;padding:6px 14px;border-radius:10px}
+.modal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal.hidden{display:none}
+.modal-overlay{position:absolute;inset:0;background:#000000aa;backdrop-filter:blur(4px)}
+.modal-content{position:relative;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;z-index:1}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-formula-eq{font-size:2rem;font-weight:900;font-family:monospace;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:16px 0}
+.modal-section{margin-bottom:16px}
+.modal-section-title{font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:700;margin-bottom:6px}
+.modal-section-body{font-size:0.9rem;color:var(--text2);line-height:1.6}
+.example-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 16px;font-size:0.85rem;color:var(--text2);line-height:1.6}
+.hidden{display:none!important}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state i{font-size:3rem;margin-bottom:16px;display:block}
+@media(max-width:768px){
+.navbar{padding:0 14px;height:58px}
+.nav-brand span:last-child{display:none}
+.nav-links .nav-link span{display:none}
+.nav-link{padding:8px 10px}
+.page{padding:70px 14px 30px}
+.hero{grid-template-columns:1fr;gap:24px;text-align:center}
+.hero-visual{display:none}
+.hero-btns{justify-content:center}
+.hero-stats{justify-content:center}
+.daily-section{grid-template-columns:1fr}
+.formulas-grid{grid-template-columns:1fr}
+.cats-grid{grid-template-columns:repeat(3,1fr)}
+.result-btns{flex-direction:column}
+.quiz-top-bar{flex-wrap:wrap;gap:8px}
+.quiz-info{gap:6px}
+.quiz-info span{font-size:0.72rem;padding:5px 9px}
+}
+@media(max-width:480px){
+.cats-grid{grid-template-columns:repeat(2,1fr)}
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.filter-tabs{gap:6px}
+.filter-tab{padding:5px 12px;font-size:0.75rem}
+}
+</style>
+</head>
+<body>
+<canvas id="particleCanvas"></canvas>
+<nav class="navbar">
+  <div class="nav-brand">
+    <i class="fas fa-atom nav-icon spin"></i>
+    <span>Physics<span class="neon-text">IQ</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#" class="nav-link active" data-page="home"><i class="fas fa-home"></i><span>Нүүр</span></a>
+    <a href="#" class="nav-link" data-page="formulas"><i class="fas fa-flask"></i><span>Томьёо</span></a>
+    <a href="#" class="nav-link" data-page="quiz"><i class="fas fa-brain"></i><span>Тест</span></a>
+    <a href="#" class="nav-link" data-page="stats"><i class="fas fa-chart-bar"></i><span>Статистик</span></a>
+  </div>
+  <div class="nav-right">
+    <div class="streak-badge"><i class="fas fa-fire"></i><span id="streakCount">0</span></div>
+    <button class="theme-btn" id="themeToggle"><i class="fas fa-moon"></i></button>
+  </div>
+</nav>
+
+<div class="page active" id="homePage">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-star"></i> Монголын #1 Физикийн Платформ</div>
+      <h1 class="hero-title">Физикийг <span class="gradient-text">Мэдэрч</span> Сур</h1>
+      <p class="hero-desc">200+ томьёо · 200+ тестийн асуулт · 9 ангилал</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="navigateTo('formulas')"><i class="fas fa-flask"></i> Томьёо Үзэх</button>
+        <button class="btn-outline" onclick="navigateTo('quiz')"><i class="fas fa-play"></i> Тест Эхлэх</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num">200+</div><div class="hstat-lbl">Томьёо</div></div>
+        <div class="hstat"><div class="hstat-num">200+</div><div class="hstat-lbl">Асуулт</div></div>
+        <div class="hstat"><div class="hstat-num">9</div><div class="hstat-lbl">Ангилал</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="atom-container">
+        <div class="nucleus"><i class="fas fa-atom"></i></div>
+        <div class="orbit o1"><div class="electron e1"></div></div>
+        <div class="orbit o2"><div class="electron e2"></div></div>
+        <div class="orbit o3"><div class="electron e3"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <h2 class="section-title"><i class="fas fa-th-large"></i> Ангиллууд</h2>
+    <div class="cats-grid" id="catsGrid"></div>
+  </div>
+  <div class="daily-section">
+    <div class="glass-card daily-card" id="dailyCard"></div>
+    <div class="glass-card motiv-card" id="motivCard"></div>
+  </div>
+</div>
+
+<div class="page" id="formulasPage">
+  <div class="page-header">
+    <h2><i class="fas fa-flask"></i> Физикийн Томьёонууд</h2>
+    <p>Бүх чухал томьёог нэг газраас судал</p>
+  </div>
+  <div class="search-wrap">
+    <i class="fas fa-search"></i>
+    <input type="text" id="formulaSearch" placeholder="Томьёо хайх...">
+    <button onclick="clearSearch()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="filter-tabs" id="filterTabs"></div>
+  <div class="formulas-grid" id="formulasGrid"></div>
+</div>
+
+<div class="page" id="quizPage">
+  <div id="quizStart" class="quiz-start">
+    <div class="glass-card quiz-start-card">
+      <div class="quiz-big-icon"><i class="fas fa-brain"></i></div>
+      <h2>Физикийн Тест</h2>
+      <p>Мэдлэгээ шалгаад оноогоо дээшлүүл!</p>
+      <div class="quiz-settings">
+        <div class="setting-row">
+          <label><i class="fas fa-list-ol"></i> Асуултын тоо</label>
+          <select id="questionCount">
+            <option value="10">10 асуулт</option>
+            <option value="20" selected>20 асуулт</option>
+            <option value="30">30 асуулт</option>
+            <option value="50">50 асуулт</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label><i class="fas fa-tag"></i> Ангилал</label>
+          <select id="quizCategory"><option value="all">Бүгд</option></select>
+        </div>
+        <div class="setting-row">
+          <label><i class="fas fa-clock"></i> Хугацаа</label>
+          <select id="timeLimit">
+            <option value="0">Хязгааргүй</option>
+            <option value="15">15 сек</option>
+            <option value="30" selected>30 сек</option>
+            <option value="60">60 сек</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary btn-full" onclick="startQuiz()"><i class="fas fa-rocket"></i> Тест Эхлэх</button>
+    </div>
+  </div>
+  <div id="quizActive" class="quiz-active hidden">
+    <div class="quiz-top-bar">
+      <div class="quiz-info">
+        <span id="qCounter"><i class="fas fa-list"></i> 1/20</span>
+        <span id="qScore"><i class="fas fa-star"></i> 0</span>
+        <span id="qCategory"><i class="fas fa-tag"></i> -</span>
+      </div>
+      <div class="timer-wrap">
+        <svg class="timer-svg" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="26" class="timer-bg"/>
+          <circle cx="30" cy="30" r="26" class="timer-arc" id="timerArc"/>
+        </svg>
+        <span id="timerNum">30</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="glass-card quiz-card">
+      <div class="q-number" id="qNumber">Асуулт 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="choices"></div>
+      <div class="explanation hidden" id="explanation"></div>
+      <button class="btn-primary btn-next hidden" id="nextBtn" onclick="nextQuestion()"><i class="fas fa-arrow-right"></i> Дараагийн</button>
+    </div>
+  </div>
+  <div id="quizResult" class="quiz-result hidden">
+    <div class="glass-card result-card">
+      <div class="result-icon" id="resultIcon"></div>
+      <h2 id="resultTitle"></h2>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-bar-wrap"><div class="result-bar" id="resultBar"></div></div>
+      <div id="resultMessage" class="result-msg"></div>
+      <div class="result-btns">
+        <button class="btn-primary" onclick="retryQuiz()"><i class="fas fa-redo"></i> Дахин тест</button>
+        <button class="btn-outline" onclick="navigateTo('stats')"><i class="fas fa-chart-bar"></i> Статистик</button>
+        <button class="btn-outline" onclick="navigateTo('home')"><i class="fas fa-home"></i> Нүүр</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="statsPage">
+  <div class="page-header">
+    <h2><i class="fas fa-chart-bar"></i> Миний Статистик</h2>
+    <p>Хөгжлийнхөө явцыг хяна</p>
+  </div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="section">
+    <h3 style="margin-bottom:16px;display:flex;align-items:center;gap:8px"><i class="fas fa-history" style="color:var(--blue)"></i> Сүүлийн тестүүд</h3>
+    <div id="historyList" class="history-list"></div>
+  </div>
+  <div class="section" style="margin-top:24px">
+    <button class="btn-danger" onclick="clearStats()"><i class="fas fa-trash"></i> Статистик устгах</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="formulaModal">
+  <div class="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal-content glass-card">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES=[
+  {id:'mechanics',name:'Механик',icon:'⚙️',color:'#00d4ff'},
+  {id:'electricity',name:'Цахилгаан',icon:'⚡',color:'#f59e0b'},
+  {id:'magnetism',name:'Соронзон орон',icon:'🧲',color:'#a855f7'},
+  {id:'optics',name:'Оптик',icon:'🔭',color:'#10b981'},
+  {id:'thermodynamics',name:'Дулаан',icon:'🌡️',color:'#ef4444'},
+  {id:'waves',name:'Долгион',icon:'〰️',color:'#06b6d4'},
+  {id:'atomic',name:'Атом ба цөм',icon:'⚛️',color:'#8b5cf6'},
+  {id:'motion',name:'Хөдөлгөөн',icon:'🚀',color:'#ec4899'},
+  {id:'energy',name:'Энерги',icon:'💥',color:'#f97316'}
+];
+const FORMULAS=[
+  {id:1,cat:'mechanics',name:'Ньютоны 2-р хууль',eq:'F = ma',desc:'Хүч нь масс ба хурдатгалын үржвэртэй тэнцүү',unit:'Ньютон (N)',example:'5 кг масстай биеийг 3 м/с² хурдатгалаар хөдөлгөхөд F = 5×3 = 15 N'},
+  {id:2,cat:'mechanics',name:'Жингийн хүч',eq:'W = mg',desc:'Жин нь масс ба гравитацийн хурдатгалын үржвэр',unit:'Ньютон (N)',example:'70 кг хүний жин: W = 70×9.8 = 686 N'},
+  {id:3,cat:'mechanics',name:'Хурдны томьёо',eq:'v = v₀ + at',desc:'Хөдөлгөөний хурд нь анхны хурд дээр хурдатгал ба цагийн үржвэрийг нэмсэн',unit:'м/с',example:'v₀=0, a=4 м/с², t=5с: v = 20 м/с'},
+  {id:4,cat:'mechanics',name:'Шилжилт',eq:'s = v₀t + ½at²',desc:'Хөдөлгөөний явцад туулсан зай',unit:'метр (м)',example:'v₀=0, a=2, t=3с: s = 9 м'},
+  {id:5,cat:'mechanics',name:'Хурдны квадрат',eq:'v² = v₀² + 2as',desc:'Хурдны квадрат болон шилжилтийн хоорондын хамаарал',unit:'м²/с²',example:'v₀=0, a=10, s=5м: v=10 м/с'},
+  {id:6,cat:'mechanics',name:'Ньютоны 3-р хууль',eq:'F₁₂ = -F₂₁',desc:'Үйлдэл ба эсрэг үйлдэл тэнцүү, харин эсрэг чиглэлтэй',unit:'Ньютон (N)',example:'Чулуу газарт 10N дарвал газар 10N буцааж үйлчилнэ'},
+  {id:7,cat:'mechanics',name:'Үрэлтийн хүч',eq:'Fₓ = μN',desc:'Үрэлтийн хүч нь үрэлтийн коэффициент ба нормаль хүчний үржвэр',unit:'Ньютон (N)',example:'μ=0.3, N=50N: Fₓ = 15 N'},
+  {id:8,cat:'mechanics',name:'Даралт',eq:'P = F/A',desc:'Даралт нь хүчийг талбайд хуваасантай тэнцүү',unit:'Паскаль (Pa)',example:'F=100N, A=0.5м²: P = 200 Pa'},
+  {id:9,cat:'mechanics',name:'Импульс',eq:'p = mv',desc:'Биеийн импульс нь масс ба хурдны үржвэр',unit:'кг·м/с',example:'m=2кг, v=5м/с: p = 10 кг·м/с'},
+  {id:10,cat:'mechanics',name:'Гравитацийн хүч',eq:'F = Gm₁m₂/r²',desc:'Хоёр биеийн хоорондын гравитацийн татах хүч',unit:'Ньютон (N)',example:'G=6.67×10⁻¹¹, m₁=m₂=1кг, r=1м: F=6.67×10⁻¹¹ N'},
+  {id:11,cat:'mechanics',name:'Төвд чиглэсэн хурдатгал',eq:'aц = v²/r',desc:'Тойрог хөдөлгөөн дэх төвд чиглэсэн хурдатгал',unit:'м/с²',example:'v=4м/с, r=2м: aц = 8 м/с²'},
+  {id:12,cat:'mechanics',name:'Архимедийн хүч',eq:'Fₐ = ρgV',desc:'Шингэн дэх биед үйлчлэх дэгдэх хүч',unit:'Ньютон (N)',example:'ρ=1000, V=0.001м³: Fₐ = 9.8 N'},
+  {id:13,cat:'mechanics',name:'Нягт',eq:'ρ = m/V',desc:'Нягт нь массыг эзэлхүүнд хуваасан',unit:'кг/м³',example:'m=1000кг, V=1м³: ρ = 1000 кг/м³'},
+  {id:14,cat:'mechanics',name:'Хөшүүрэг',eq:'F₁d₁ = F₂d₂',desc:'Хөшүүрэг тэнцвэрт байхад момент тэнцүү',unit:'N·м',example:'F₁=20N, d₁=3м, d₂=6м: F₂ = 10 N'},
+  {id:15,cat:'mechanics',name:'Өнцгийн хурд',eq:'ω = 2π/T',desc:'Дугуй хөдөлгөөний өнцгийн хурд',unit:'рад/с',example:'T=2с: ω = π рад/с'},
+  {id:16,cat:'energy',name:'Кинетик энерги',eq:'Eₖ = ½mv²',desc:'Хөдөлгөөний энерги',unit:'Жоуль (J)',example:'m=4кг, v=3м/с: Eₖ = 18 J'},
+  {id:17,cat:'energy',name:'Потенциал энерги',eq:'Eₚ = mgh',desc:'Таталцлын потенциал энерги',unit:'Жоуль (J)',example:'m=2кг, h=5м: Eₚ = 98 J'},
+  {id:18,cat:'energy',name:'Ажил',eq:'W = Fd·cosθ',desc:'Хүчний хийсэн ажил',unit:'Жоуль (J)',example:'F=10N, d=4м, θ=0°: W = 40 J'},
+  {id:19,cat:'energy',name:'Чадал',eq:'P = W/t',desc:'Нэгж хугацаанд хийсэн ажил',unit:'Ватт (W)',example:'W=200J, t=4с: P = 50 W'},
+  {id:20,cat:'energy',name:'ААК',eq:'η = Wашигт/Wнийт×100%',desc:'Машин механизмын ашигт ажиллагааны коэффициент',unit:'%',example:'W_ашигт=80J, W_нийт=100J: η = 80%'},
+  {id:21,cat:'energy',name:'Уян хатан потенциал энерги',eq:'E = ½kx²',desc:'Уян хатан биеийн потенциал энерги',unit:'Жоуль (J)',example:'k=200N/м, x=0.1м: E = 1 J'},
+  {id:22,cat:'electricity',name:'Омын хууль',eq:'U = IR',desc:'Хүчдэл нь гүйдэл ба эсэргүүцлийн үржвэртэй тэнцүү',unit:'Вольт (V)',example:'I=2A, R=5Ω: U = 10 V'},
+  {id:23,cat:'electricity',name:'Цахилгаан чадал',eq:'P = UI',desc:'Цахилгааны чадал',unit:'Ватт (W)',example:'U=12V, I=3A: P = 36 W'},
+  {id:24,cat:'electricity',name:'Цахилгаан энерги',eq:'E = Pt',desc:'Цахилгаан энерги',unit:'Жоуль (J)',example:'P=100W, t=3600с: E = 360000 J'},
+  {id:25,cat:'electricity',name:'Цэнэг',eq:'q = It',desc:'Цахилгаан цэнэг',unit:'Кулон (C)',example:'I=2A, t=5с: q = 10 C'},
+  {id:26,cat:'electricity',name:'Кулоны хууль',eq:'F = kq₁q₂/r²',desc:'Хоёр цэнэгийн хоорондын хүч',unit:'Ньютон (N)',example:'k=9×10⁹, q₁=q₂=1мкК, r=1м'},
+  {id:27,cat:'electricity',name:'Цуваа холболт',eq:'R = R₁+R₂+...',desc:'Цуваа холбосон эсэргүүцлүүдийн нийлбэр',unit:'Ом (Ω)',example:'R₁=3Ω, R₂=4Ω: R = 7 Ω'},
+  {id:28,cat:'electricity',name:'Зэрэгцээ холболт',eq:'1/R = 1/R₁+1/R₂',desc:'Зэрэгцээ холбосон эсэргүүцлүүд',unit:'Ом (Ω)',example:'R₁=4Ω, R₂=6Ω: R = 2.4 Ω'},
+  {id:29,cat:'electricity',name:'Конденсаторын цэнэг',eq:'Q = CU',desc:'Конденсаторын хуримтлуулсан цэнэг',unit:'Кулон (C)',example:'C=10мкФ, U=50V: Q = 5×10⁻⁴ C'},
+  {id:30,cat:'electricity',name:'Конденсаторын энерги',eq:'W = ½CU²',desc:'Конденсаторт хуримтлагдсан энерги',unit:'Жоуль (J)',example:'C=2мкФ, U=100V: W = 0.01 J'},
+  {id:31,cat:'magnetism',name:'Амперийн хүч',eq:'F = BIL',desc:'Гүйдэл дамжуулагчид соронзон оронд үйлчлэх хүч',unit:'Ньютон (N)',example:'B=0.5T, I=4A, L=2м: F = 4 N'},
+  {id:32,cat:'magnetism',name:'Лоренцийн хүч',eq:'F = qvB',desc:'Цэнэгт бөөмд соронзон оронд үйлчлэх хүч',unit:'Ньютон (N)',example:'q=1.6×10⁻¹⁹C, v=10⁶м/с, B=0.1T'},
+  {id:33,cat:'magnetism',name:'Соронзон урсгал',eq:'Φ = BA·cosθ',desc:'Соронзон орноор нэвтрэх соронзон урсгал',unit:'Вебер (Wb)',example:'B=2T, A=0.5м², θ=0°: Φ = 1 Вб'},
+  {id:34,cat:'magnetism',name:'ЭМХ индукц',eq:'ε = -ΔΦ/Δt',desc:'Соронзон урсгалын өөрчлөлтөөс үүсэх ЭМХ',unit:'Вольт (V)',example:'ΔΦ=0.5 Вб, Δt=0.1с: ε = 5 V'},
+  {id:35,cat:'optics',name:'Хугарлын хууль',eq:'n₁sinθ₁ = n₂sinθ₂',desc:'Гэрэл нэг орчноос нөгөөд шилжих үеийн хугарал',unit:'(хэмжээсгүй)',example:'Агаараас шилд: sinθ₂ = sin30°/1.5'},
+  {id:36,cat:'optics',name:'Линзний томьёо',eq:'1/f = 1/d₀+1/dᵢ',desc:'Нимгэн линз ба толины томьёо',unit:'м⁻¹',example:'f=10см, d₀=30см: dᵢ = 15 см'},
+  {id:37,cat:'optics',name:'Хугарлын индекс',eq:'n = c/v',desc:'Орчин дэх гэрлийн хурдаас тооцох хугарлын индекс',unit:'(хэмжээсгүй)',example:'Шилд v=2×10⁸: n = 1.5'},
+  {id:38,cat:'optics',name:'Томруулах чадвар',eq:'M = -dᵢ/d₀',desc:'Оптик системийн томруулах чадвар',unit:'(хэмжээсгүй)',example:'dᵢ=30см, d₀=10см: M = -3'},
+  {id:39,cat:'thermodynamics',name:'Идеал хийн тэгшитгэл',eq:'PV = nRT',desc:'Идеал хийн төлвийн тэгшитгэл',unit:'Па·м³',example:'n=1моль, T=273K: PV = 2270 Па·м³'},
+  {id:40,cat:'thermodynamics',name:'1-р термодинамикийн хууль',eq:'ΔU = Q - W',desc:'Дотоод энергийн өөрчлөлт',unit:'Жоуль (J)',example:'Q=500J, W=200J: ΔU = 300 J'},
+  {id:41,cat:'thermodynamics',name:'Дулаан дамжуулалт',eq:'Q = cmΔT',desc:'Биеийн авах буюу ялгаруулах дулаан',unit:'Жоуль (J)',example:'c=4200, m=1кг, ΔT=10°: Q = 42000 J'},
+  {id:42,cat:'thermodynamics',name:'Дулааны тэлэлт',eq:'ΔL = αL₀ΔT',desc:'Биеийн уртын дулааны тэлэлт',unit:'метр',example:'α=12×10⁻⁶, L₀=1м, ΔT=100°: ΔL = 0.0012 м'},
+  {id:43,cat:'thermodynamics',name:'Карно үр ашиг',eq:'η = 1 - T₂/T₁',desc:'Карно цикл дэх хамгийн их үр ашиг',unit:'%',example:'T₁=500K, T₂=300K: η = 40%'},
+  {id:44,cat:'waves',name:'Долгионы хурд',eq:'v = fλ',desc:'Долгионы хурд нь давтамж ба долгионы уртын үржвэр',unit:'м/с',example:'f=500Гц, λ=0.68м: v = 340 м/с'},
+  {id:45,cat:'waves',name:'Давтамж ба период',eq:'f = 1/T',desc:'Давтамж нь периодын урвуу утга',unit:'Герц (Hz)',example:'T=0.02с: f = 50 Гц'},
+  {id:46,cat:'waves',name:'Маятникийн период',eq:'T = 2π√(L/g)',desc:'Математик маятникийн хэлбэлзлийн период',unit:'секунд (с)',example:'L=1м: T ≈ 2 с'},
+  {id:47,cat:'waves',name:'Чичиргээний энерги',eq:'E = ½kA²',desc:'Чичиргээний хамгийн их энерги',unit:'Жоуль (J)',example:'k=100N/м, A=0.1м: E = 0.5 J'},
+  {id:48,cat:'atomic',name:'Фотоны энерги',eq:'E = hf',desc:'Фотоны энерги нь Планкийн тогтмол ба давтамжийн үржвэр',unit:'Жоуль (J)',example:'f=6×10¹⁴Гц: E ≈ 4×10⁻¹⁹ J'},
+  {id:49,cat:'atomic',name:'Масс-энергийн холбоо',eq:'E = mc²',desc:'Эйнштейний масс-энергийн тэгшитгэл',unit:'Жоуль (J)',example:'m=1г: E = 9×10¹³ J'},
+  {id:50,cat:'atomic',name:'Де Бройлийн долгион',eq:'λ = h/mv',desc:'Бөөмийн долгионы урт',unit:'метр (м)',example:'m=9.1×10⁻³¹кг, v=10⁶м/с: λ ≈ 7.3×10⁻¹⁰ м'},
+  {id:51,cat:'atomic',name:'Цацраг задралын хууль',eq:'N = N₀e^(-λt)',desc:'Цацраг идэвхт бодисын задралын хууль',unit:'атом',example:'Хагас задралын хугацаа = ln2/λ'},
+  {id:52,cat:'motion',name:'Дундаж хурд',eq:'v = Δx/Δt',desc:'Нийт шилжилтийг нийт цагт хуваасан',unit:'м/с',example:'Δx=100м, Δt=10с: v = 10 м/с'},
+  {id:53,cat:'motion',name:'Хурдатгал',eq:'a = Δv/Δt',desc:'Хурдны өөрчлөлтийг цагт хуваасан',unit:'м/с²',example:'Δv=20м/с, Δt=4с: a = 5 м/с²'},
+  {id:54,cat:'motion',name:'Шидэгдсэн биеийн өндөр',eq:'H = v₀²sin²θ/2g',desc:'Хэвтээгээс θ өнцгөөр шидэгдсэн биеийн хамгийн их өндөр',unit:'метр (м)',example:'v₀=20м/с, θ=45°: H ≈ 10.2 м'},
+  {id:55,cat:'motion',name:'Шидэгдсэн биеийн зай',eq:'R = v₀²sin2θ/g',desc:'Хэвтээгээс θ өнцгөөр шидэгдсэн биеийн хэвтээ зай',unit:'метр (м)',example:'v₀=20м/с, θ=45°: R ≈ 40.8 м'},
+];
+const QUESTIONS=[
+  {id:1,cat:'mechanics',q:'Ньютоны 2-р хуулиар хүчийг илэрхийлэх томьёо аль нь вэ?',choices:['F = mv','F = ma','F = mg','F = mω²'],ans:1,exp:'Ньютоны 2-р хуулиар F = ma, энд F=хүч, m=масс, a=хурдатгал'},
+  {id:2,cat:'mechanics',q:'5 кг масстай биед 20 N хүч үйлчилбэл хурдатгал нь хэд вэ?',choices:['2 м/с²','4 м/с²','100 м/с²','0.25 м/с²'],ans:1,exp:'a = F/m = 20/5 = 4 м/с²'},
+  {id:3,cat:'mechanics',q:'Жингийн хүчийг тодорхойлох томьёо аль нь вэ?',choices:['W = mv','W = ma','W = mg','W = Pt'],ans:2,exp:'Жингийн хүч W = mg, g = 9.8 м/с²'},
+  {id:4,cat:'mechanics',q:'Ньютоны 3-р хуулийг ямар үгээр тайлбарлах вэ?',choices:['Хүч масс хурдатгалтай тэнцүү','Үйлдэл эсрэг үйлдэлтэй тэнцүү','Хурд хугацаатай пропорциональ','Энерги хэмнэгдэнэ'],ans:1,exp:'Ньютоны 3-р хуулиар: үйлдэл ба эсрэг үйлдэл тэнцүү, харин эсрэг чиглэлтэй байна'},
+  {id:5,cat:'mechanics',q:'Чөлөөт унах үед g-ийн утга ойролцоогоор хэд вэ?',choices:['10 м/с','9.8 м/с²','9.8 м/с','10 м/с²'],ans:1,exp:'Дэлхийн гравитацийн хурдатгал g ≈ 9.8 м/с²'},
+  {id:6,cat:'mechanics',q:'Импульсийн томьёо аль нь вэ?',choices:['p = mv','p = ma','p = Ft','p = mv²'],ans:0,exp:'Импульс p = mv, m=масс, v=хурд'},
+  {id:7,cat:'mechanics',q:'Үрэлтийн хүчийг тодорхойлох томьёо аль нь вэ?',choices:['F = kx','F = μN','F = BIL','F = qE'],ans:1,exp:'Үрэлтийн хүч F = μN'},
+  {id:8,cat:'mechanics',q:'Даралтыг тодорхойлох томьёо аль нь вэ?',choices:['P = Fd','P = F/A','P = mv','P = mgh'],ans:1,exp:'Даралт P = F/A'},
+  {id:9,cat:'mechanics',q:'Архимедийн хуулийн мөн чанар юу вэ?',choices:['Гравитацийн хүч','Дэгдэх хүч үйлчилнэ','Үрэлтийн хүч','Соронзон хүч'],ans:1,exp:'Архимедийн хуулиар шингэн дэх биед дэгдэх хүч үйлчлэх бөгөөд F = ρgV'},
+  {id:10,cat:'mechanics',q:'Тойрог хөдөлгөөн дэх төвд чиглэсэн хурдатгалын томьёо аль нь вэ?',choices:['a = v²r','a = v/r','a = v²/r','a = vr'],ans:2,exp:'Төвд чиглэсэн хурдатгал aц = v²/r'},
+  {id:11,cat:'mechanics',q:'Биеийн жин 700 N бол масс нь хэд вэ? (g=10)',choices:['7000 кг','7 кг','70 кг','700 кг'],ans:2,exp:'m = W/g = 700/10 = 70 кг'},
+  {id:12,cat:'mechanics',q:'Гравитацийн хүчийн томьёо аль нь вэ?',choices:['F = Gm/r²','F = Gm₁m₂/r','F = Gm₁m₂/r²','F = G/m₁m₂r²'],ans:2,exp:'F = Gm₁m₂/r², G=6.67×10⁻¹¹ Н·м²/кг²'},
+  {id:13,cat:'energy',q:'Кинетик энергийн томьёо аль нь вэ?',choices:['E = mgh','E = mv²','E = ½mv²','E = ½mgh'],ans:2,exp:'Кинетик энерги Eₖ = ½mv²'},
+  {id:14,cat:'energy',q:'2 кг масстай, 4 м/с хурдтай биеийн кинетик энерги хэд вэ?',choices:['8 J','16 J','32 J','4 J'],ans:1,exp:'Eₖ = ½×2×4² = 16 J'},
+  {id:15,cat:'energy',q:'Потенциал энергийн томьёо аль нь вэ?',choices:['E = ½mv²','E = mgh','E = Pt','E = qU'],ans:1,exp:'Потенциал энерги Eₚ = mgh'},
+  {id:16,cat:'energy',q:'Ажлын томьёо аль нь вэ?',choices:['W = F/d','W = Fd','W = F+d','W = F²d'],ans:1,exp:'Ажил W = Fd·cosθ, θ=0 үед W = Fd'},
+  {id:17,cat:'energy',q:'Чадлын томьёо аль нь вэ?',choices:['P = Wt','P = W/t','P = W²/t','P = t/W'],ans:1,exp:'Чадал P = W/t'},
+  {id:18,cat:'energy',q:'100 J ажлыг 5 сек-д хийсэн чадал хэд вэ?',choices:['500 W','0.05 W','20 W','10 W'],ans:2,exp:'P = W/t = 100/5 = 20 W'},
+  {id:19,cat:'energy',q:'Энергийн хэмнэлтийн хуулийн мөн чанар юу вэ?',choices:['Энерги алга болдог','Энерги хэлбэр бүрдүүлдэг','Нийт энерги тогтмол хэвээр үлддэг','Энерги нэмэгдэнэ'],ans:2,exp:'Тусгаарлагдсан системд нийт энерги хэмнэгдэнэ'},
+  {id:20,cat:'energy',q:'Уян хатан потенциал энергийн томьёо аль нь вэ?',choices:['E = kx','E = ½kx²','E = kx²','E = 2kx'],ans:1,exp:'Уян хатан потенциал энерги E = ½kx²'},
+  {id:21,cat:'electricity',q:'Омын хуулийг илэрхийлэх томьёо аль нь вэ?',choices:['U = I/R','U = R/I','U = IR','I = UR'],ans:2,exp:'Омын хуулиар U = IR'},
+  {id:22,cat:'electricity',q:'10 Ω эсэргүүцлийн дамжуулагчаар 2 A гүйхэд хүчдэл хэд вэ?',choices:['0.2 V','5 V','12 V','20 V'],ans:3,exp:'U = IR = 2×10 = 20 V'},
+  {id:23,cat:'electricity',q:'Цахилгаан чадлын томьёо аль нь вэ?',choices:['P = U+I','P = U/I','P = UI','P = U²I'],ans:2,exp:'Цахилгаан чадал P = UI = I²R = U²/R'},
+  {id:24,cat:'electricity',q:'Цахилгаан цэнэгийн томьёо аль нь вэ?',choices:['q = U/t','q = It','q = Pt','q = I/t'],ans:1,exp:'Цахилгаан цэнэг q = It'},
+  {id:25,cat:'electricity',q:'Кулоны хуулийн томьёо аль нь вэ?',choices:['F = kq₁q₂/r','F = kq₁q₂r²','F = kq₁q₂/r²','F = q₁q₂/kr²'],ans:2,exp:'Кулоны хуулиар F = kq₁q₂/r²'},
+  {id:26,cat:'electricity',q:'Цуваа холболтод нийт эсэргүүцэл хэрхэн тооцох вэ?',choices:['1/R = 1/R₁+1/R₂','R = R₁×R₂/(R₁+R₂)','R = R₁+R₂','R = R₁-R₂'],ans:2,exp:'Цуваа холболтод R = R₁+R₂+...'},
+  {id:27,cat:'electricity',q:'Зэрэгцээ холболтод нийт эсэргүүцэл хэрхэн тооцох вэ?',choices:['R = R₁+R₂','1/R = 1/R₁+1/R₂','R = R₁-R₂','R = R₁×R₂'],ans:1,exp:'Зэрэгцээ холболтод 1/R = 1/R₁+1/R₂+...'},
+  {id:28,cat:'electricity',q:'4 Ω ба 6 Ω зэрэгцээ холбосон нийт эсэргүүцэл хэд вэ?',choices:['10 Ω','2.4 Ω','5 Ω','1.5 Ω'],ans:1,exp:'1/R = 1/4+1/6 = 5/12, R = 2.4 Ω'},
+  {id:29,cat:'magnetism',q:'Амперийн хуулиар гүйдэл дамжуулагчид соронзон оронд үйлчлэх хүчийн томьёо аль нь вэ?',choices:['F = BIL','F = BI/L','F = BL/I','F = qvB'],ans:0,exp:'Амперийн хуулиар F = BIL'},
+  {id:30,cat:'magnetism',q:'Лоренцийн хүчийг илэрхийлэх томьёо аль нь вэ?',choices:['F = qE','F = qvB','F = BIL','F = qv/B'],ans:1,exp:'Лоренцийн хүч F = qvB'},
+  {id:31,cat:'magnetism',q:'Соронзон урсгалын томьёо аль нь вэ?',choices:['Φ = B/A','Φ = BA','Φ = BA·cosθ','Φ = BA·sinθ'],ans:2,exp:'Соронзон урсгал Φ = BA·cosθ'},
+  {id:32,cat:'magnetism',q:'Электромагнет индукцийн ЭМХ-ийн томьёо аль нь вэ?',choices:['ε = ΔΦ/Δt','ε = -ΔΦ/Δt','ε = BIL','ε = BA'],ans:1,exp:'Фарадейн хуулиар ε = -ΔΦ/Δt'},
+  {id:33,cat:'optics',q:'Гэрлийн хугарлын хуулийг илэрхийлэх томьёо аль нь вэ?',choices:['n₁θ₁ = n₂θ₂','n₁sinθ₁ = n₂sinθ₂','n₁cosθ₁ = n₂cosθ₂','sinθ₁/sinθ₂ = n₁'],ans:1,exp:'Снеллийн хуулиар n₁sinθ₁ = n₂sinθ₂'},
+  {id:34,cat:'optics',q:'Нимгэн линзний томьёо аль нь вэ?',choices:['1/f = d₀+dᵢ','1/f = 1/d₀-1/dᵢ','1/f = 1/d₀+1/dᵢ','f = d₀×dᵢ'],ans:2,exp:'Нимгэн линзний томьёо: 1/f = 1/d₀ + 1/dᵢ'},
+  {id:35,cat:'optics',q:'Хугарлын индексийн томьёо аль нь вэ?',choices:['n = v/c','n = c/v','n = c×v','n = c+v'],ans:1,exp:'Хугарлын индекс n = c/v'},
+  {id:36,cat:'optics',q:'Гэрлийн вакуум дахь хурд хэд вэ?',choices:['3×10⁶ м/с','3×10⁸ км/с','3×10⁸ м/с','3×10¹⁰ м/с'],ans:2,exp:'Гэрлийн хурд c = 3×10⁸ м/с'},
+  {id:37,cat:'thermodynamics',q:'Идеал хийн тэгшитгэл аль нь вэ?',choices:['PV = RT','PV = nRT','P = nRT/V','PV = NkT'],ans:1,exp:'Идеал хийн тэгшитгэл PV = nRT'},
+  {id:38,cat:'thermodynamics',q:'Термодинамикийн 1-р хуулийн томьёо аль нь вэ?',choices:['ΔU = Q+W','ΔU = Q-W','Q = ΔU+W','Q = W-ΔU'],ans:1,exp:'1-р хуулиар ΔU = Q-W'},
+  {id:39,cat:'thermodynamics',q:'Дулааны тэлэлтийн томьёо аль нь вэ?',choices:['ΔL = αL₀','ΔL = αL₀ΔT','ΔL = αΔT','ΔL = L₀ΔT'],ans:1,exp:'Дулааны тэлэлт ΔL = αL₀ΔT'},
+  {id:40,cat:'thermodynamics',q:'Биеийн авах дулааны томьёо аль нь вэ?',choices:['Q = cmT','Q = cm/T','Q = cmΔT','Q = c/mΔT'],ans:2,exp:'Дулаан Q = cmΔT'},
+  {id:41,cat:'waves',q:'Долгионы хурдыг тодорхойлох томьёо аль нь вэ?',choices:['v = f/λ','v = λ/f','v = fλ','v = f+λ'],ans:2,exp:'Долгионы хурд v = fλ'},
+  {id:42,cat:'waves',q:'Давтамж ба периодын хоорондын хамаарал аль нь вэ?',choices:['f = T','f = 1/T','T = 1/f²','f = 2π/T'],ans:1,exp:'Давтамж f = 1/T'},
+  {id:43,cat:'waves',q:'340 м/с хурдтай долгионы давтамж 170 Гц бол долгионы урт хэд вэ?',choices:['0.5 м','2 м','57800 м','1 м'],ans:1,exp:'λ = v/f = 340/170 = 2 м'},
+  {id:44,cat:'waves',q:'Математик маятникийн периодын томьёо аль нь вэ?',choices:['T = 2π√(g/L)','T = 2πL/g','T = 2π√(L/g)','T = √(L/g)'],ans:2,exp:'Математик маятникийн период T = 2π√(L/g)'},
+  {id:45,cat:'atomic',q:'Фотоны энергийн томьёо аль нь вэ?',choices:['E = hλ','E = h/f','E = hf','E = hc'],ans:2,exp:'Фотоны энерги E = hf'},
+  {id:46,cat:'atomic',q:'Эйнштейний масс-энергийн холбооны томьёо аль нь вэ?',choices:['E = m/c²','E = mc','E = m²c','E = mc²'],ans:3,exp:'E = mc², c=3×10⁸ м/с'},
+  {id:47,cat:'atomic',q:'Де Бройлийн долгионы урттын томьёо аль нь вэ?',choices:['λ = hm/v','λ = hmv','λ = h/mv','λ = mv/h'],ans:2,exp:'Де Бройлийн томьёогоор λ = h/mv'},
+  {id:48,cat:'atomic',q:'Цацраг идэвхт задралын хуулийн томьёо аль нь вэ?',choices:['N = N₀e^(λt)','N = N₀e^(-λt)','N = N₀/λt','N = λN₀t'],ans:1,exp:'Цацраг задралын хууль N = N₀e^(-λt)'},
+  {id:49,cat:'motion',q:'Дундаж хурдыг тодорхойлох томьёо аль нь вэ?',choices:['v = at','v = Δx·Δt','v = Δx/Δt','v = Δt/Δx'],ans:2,exp:'Дундаж хурд v = Δx/Δt'},
+  {id:50,cat:'motion',q:'Хурдатгалыг тодорхойлох томьёо аль нь вэ?',choices:['a = Δv·Δt','a = Δt/Δv','a = v/t','a = Δv/Δt'],ans:3,exp:'Хурдатгал a = Δv/Δt'},
+  {id:51,cat:'motion',q:'0-с эхэлж 4 м/с² хурдатгалтай 3 секунд хөдөлвөл туулсан зай хэд вэ?',choices:['12 м','6 м','18 м','24 м'],ans:2,exp:'s = ½at² = ½×4×9 = 18 м'},
+  {id:52,cat:'motion',q:'10 м/с хурдтай явж байгаад 5 м/с² хурдатгалтай 3 секунд явбал хурд хэд болох вэ?',choices:['25 м/с','15 м/с','35 м/с','50 м/с'],ans:0,exp:'v = v₀+at = 10+5×3 = 25 м/с'},
+  {id:53,cat:'mechanics',q:'Хөдөлгөөний тэгшитгэл v² = v₀² + 2as дахь s юуг илэрхийлэх вэ?',choices:['Хурд','Хурдатгал','Шилжилт','Цаг'],ans:2,exp:'s нь шилжилт'},
+  {id:54,cat:'energy',q:'Нийт механик энерги хэрхэн тодорхойлогдох вэ?',choices:['E = Eₖ-Eₚ','E = Eₖ×Eₚ','E = Eₖ+Eₚ','E = Eₖ/Eₚ'],ans:2,exp:'Нийт механик энерги E = Eₖ + Eₚ'},
+  {id:55,cat:'electricity',q:'12 V хүчдэл, 3 A гүйдлийн чадал хэд вэ?',choices:['4 W','15 W','36 W','9 W'],ans:2,exp:'P = UI = 12×3 = 36 W'},
+  {id:56,cat:'thermodynamics',q:'Абсолют тэгийн температур Цельсийн хэмжүүрт хэд вэ?',choices:['0°C','-100°C','-273°C','273°C'],ans:2,exp:'Абсолют тэг T=0K нь -273.15°C'},
+  {id:57,cat:'thermodynamics',q:'300°C-ийг Кельвин хэмжүүрт шилжүүлбэл хэд вэ?',choices:['27 K','300 K','573 K','473 K'],ans:2,exp:'K = °C + 273 = 300+273 = 573 K'},
+  {id:58,cat:'optics',q:'Бүрэн дотоод тусгал үүсэх нөхцөл юу вэ?',choices:['Гэрэл нимгэн орчноос нягт руу','Ойлтын өнцөг тусгалаас бага','Тусгалын өнцөг эгзэгтэй өнцгөөс их','Долгионы урт богино'],ans:2,exp:'Бүрэн дотоод тусгал тусгалын өнцөг эгзэгтэй өнцгөөс их байхад үүснэ'},
+  {id:59,cat:'waves',q:'Дуун долгион яагаад вакуумд тархаж чаддаггүй вэ?',choices:['Давтамж хэт өндөр','Механик долгион тул орчин шаарддаг','Хурд хэт бага','Долгионы урт хэт богино'],ans:1,exp:'Дуун долгион механик долгион тул тархахдаа орчин шаарддаг'},
+  {id:60,cat:'atomic',q:'Атомын цөмийг бүтээдэг хоёр бөөм аль нь вэ?',choices:['Электрон ба протон','Протон ба нейтрон','Нейтрон ба электрон','Протон ба позитрон'],ans:1,exp:'Атомын цөм протон ба нейтроноос тогтоно'},
+  {id:61,cat:'mechanics',q:'2 кг масстай, 10 м/с хурдтай биеийн импульс хэд вэ?',choices:['5 кг·м/с','12 кг·м/с','20 кг·м/с','100 кг·м/с'],ans:2,exp:'p = mv = 2×10 = 20 кг·м/с'},
+  {id:62,cat:'mechanics',q:'Ньютоны 1-р хуулийн агуулга юу вэ?',choices:['Хүч масс хурдатгалтай тэнцүү','Инерцийн хууль: хүч үйлчлэхгүй бол хөдөлгөөний байдал өөрчлөгдөхгүй','Үйлдэл эсрэг үйлдэлтэй тэнцүү','Энерги хэмнэгдэнэ'],ans:1,exp:'Ньютоны 1-р хуулиар гадны хүч үйлчлэхгүй бол бие тайван эсвэл жигд шулуун хөдөлгөөнөө үргэлжлүүлнэ'},
+  {id:63,cat:'electricity',q:'5 A гүйдэл 10 секунд урсахад нийт цэнэг хэд вэ?',choices:['2 C','15 C','50 C','0.5 C'],ans:2,exp:'q = It = 5×10 = 50 C'},
+  {id:64,cat:'energy',q:'3 кг масстай бие 5 м өндрөөс унахад потенциал энерги хэд вэ? (g=10)',choices:['8 J','15 J','150 J','50 J'],ans:2,exp:'Eₚ = mgh = 3×10×5 = 150 J'},
+  {id:65,cat:'motion',q:'Хэвтээгээс θ өнцгөөр шидэгдсэн биеийн максимум өндрийн томьёо аль нь вэ?',choices:['H = v₀²/2g','H = v₀sinθ/2g','H = v₀²sin²θ/2g','H = v₀²cos²θ/2g'],ans:2,exp:'H = v₀²sin²θ/2g'},
+  {id:66,cat:'thermodynamics',q:'Карно цикл дэх үр ашгийн томьёо аль нь вэ?',choices:['η = T₁/T₂','η = 1+T₂/T₁','η = 1-T₂/T₁','η = T₂-T₁'],ans:2,exp:'Карно цикл дэх үр ашиг η = 1-T₂/T₁'},
+  {id:67,cat:'magnetism',q:'Электромагнет индукцийн Фарадейн хуулийн томьёо аль нь вэ?',choices:['ε = BA','ε = -ΔΦ/Δt','ε = BIL','ε = nBA'],ans:1,exp:'Фарадейн хуулиар ε = -ΔΦ/Δt'},
+  {id:68,cat:'optics',q:'Гэрлийн ойлтын хуулийн агуулга юу вэ?',choices:['Тусгалын өнцөг ойлтоос бага','Тусгалын өнцөг ойлтоос их','Тусгалын өнцөг ойлтын өнцгөөтэй тэнцүү','Тусгалын өнцөг хугарлын өнцгөөтэй тэнцүү'],ans:2,exp:'Ойлтын хуулиар тусгалын өнцөг ойлтын өнцгөөтэй тэнцүү байна'},
+  {id:69,cat:'waves',q:'Долгионы давтамж 50 Гц бол период нь хэд вэ?',choices:['50 с','0.2 с','0.02 с','5 с'],ans:2,exp:'T = 1/f = 1/50 = 0.02 с'},
+  {id:70,cat:'atomic',q:'Планкийн тогтмолын утга хэд вэ?',choices:['6.63×10⁻³⁴ Ж·с','6.63×10³⁴ Ж·с','9.1×10⁻³¹ кг','1.6×10⁻¹⁹ C'],ans:0,exp:'Планкийн тогтмол h = 6.63×10⁻³⁴ Ж·с'},
+  {id:71,cat:'mechanics',q:'Уян хатан хүчний томьёо аль нь вэ?',choices:['F = kx²','F = k/x','F = kx','F = x/k'],ans:2,exp:'Гуков хуулиар F = kx'},
+  {id:72,cat:'mechanics',q:'Биеийн тэнцвэрт байхад нийт хүч хэд байх вэ?',choices:['Хамгийн их байх','Тэг байх','Тогтмол байх','Хасах байх'],ans:1,exp:'Тэнцвэрт байдалд ΣF = 0'},
+  {id:73,cat:'electricity',q:'Ваттаас Жоульд шилжүүлэхийн тулд юугаар үржих вэ?',choices:['Эсэргүүцлээр','Хүчдэлээр','Цагаар','Гүйдлээр'],ans:2,exp:'W = Pt, тиймээс J = W × s'},
+  {id:74,cat:'thermodynamics',q:'Изотерм процесс гэж юу вэ?',choices:['Даралт тогтмол','Эзэлхүүн тогтмол','Температур тогтмол','Энтропи тогтмол'],ans:2,exp:'Изотерм процесс: температур тогтмол T=const'},
+  {id:75,cat:'thermodynamics',q:'Изохор процесс гэж юу вэ?',choices:['Даралт тогтмол','Эзэлхүүн тогтмол','Температур тогтмол','Дулаан тогтмол'],ans:1,exp:'Изохор процесс: эзэлхүүн тогтмол V=const'},
+  {id:76,cat:'thermodynamics',q:'Изобар процесс гэж юу вэ?',choices:['Даралт тогтмол','Эзэлхүүн тогтмол','Температур тогтмол','Дулаан тогтмол'],ans:0,exp:'Изобар процесс: даралт тогтмол P=const'},
+  {id:77,cat:'waves',q:'Интерференц гэж юу вэ?',choices:['Долгион хугарах','Долгион тойрох','Хоёр долгионы нийлж нэмэгдэх буюу сулрах','Долгион тусгах'],ans:2,exp:'Интерференц нь хоёр долгионы нийлж нэмэгдэх эсвэл сулрах үзэгдэл'},
+  {id:78,cat:'waves',q:'Дифракц гэж юу вэ?',choices:['Долгион хугарах','Долгион тусгах','Долгион саадыг тойрох','Долгион сулрах'],ans:2,exp:'Дифракц нь долгион саад эсвэл нүхний ирмэгийг тойрч нугарах үзэгдэл'},
+  {id:79,cat:'atomic',q:'Электроны масс хэд вэ?',choices:['1.67×10⁻²⁷ кг','9.1×10⁻³¹ кг','1.6×10⁻¹⁹ кг','6.63×10⁻³⁴ кг'],ans:1,exp:'Электроны масс mₑ = 9.1×10⁻³¹ кг'},
+  {id:80,cat:'atomic',q:'Электроны цэнэг хэд вэ?',choices:['1.6×10⁻¹⁹ C','-1.6×10⁻¹⁹ C','9.1×10⁻³¹ C','6.63×10⁻³⁴ C'],ans:1,exp:'Электроны цэнэг e = -1.6×10⁻¹⁹ C'},
+  {id:81,cat:'mechanics',q:'Скаляр хэмжигдэхүүн аль нь вэ?',choices:['Хүч','Хурд вектор','Масс','Шилжилт'],ans:2,exp:'Масс нь скаляр хэмжигдэхүүн'},
+  {id:82,cat:'energy',q:'1 кВтц (kWh) нь хэдэн жоуль вэ?',choices:['1000 J','3.6×10⁶ J','3600 J','10⁶ J'],ans:1,exp:'1 кВтц = 1000 Вт × 3600 с = 3.6×10⁶ Ж'},
+  {id:83,cat:'electricity',q:'Цахилгааны эсэргүүцлийн нэгж аль нь вэ?',choices:['Ватт','Вольт','Ампер','Ом'],ans:3,exp:'Цахилгааны эсэргүүцлийн нэгж Ом (Ω)'},
+  {id:84,cat:'electricity',q:'Гүйдлийн нэгж аль нь вэ?',choices:['Вольт','Ватт','Ампер','Кулон'],ans:2,exp:'Цахилгаан гүйдлийн нэгж Ампер (A)'},
+  {id:85,cat:'magnetism',q:'Соронзон орны нэгж аль нь вэ?',choices:['Вебер','Тесла','Ампер','Генри'],ans:1,exp:'Соронзон орны хүчлэгийн нэгж Тесла (T)'},
+  {id:86,cat:'optics',q:'Линзний оптик хүч (диоптр) юу вэ?',choices:['D = f','D = 1/f','D = f²','D = 1/f²'],ans:1,exp:'Линзний оптик хүч D = 1/f'},
+  {id:87,cat:'thermodynamics',q:'Температурын SI нэгж аль нь вэ?',choices:['Цельс','Фаренгейт','Кельвин','Ранкин'],ans:2,exp:'Температурын SI нэгж Кельвин (K)'},
+  {id:88,cat:'waves',q:'Дуун долгион агаарт ойролцоогоор хэдэн м/с хурдтай тархдаг вэ?',choices:['3×10⁸ м/с','1500 м/с','340 м/с','100 м/с'],ans:2,exp:'Дуун долгион агаарт ойролцоогоор 340 м/с (20°C)'},
+  {id:89,cat:'atomic',q:'Альфа цацраг гэж юу вэ?',choices:['Электроны урсгал','Гелийн цөмийн урсгал','Рентген цацраг','Нейтроны урсгал'],ans:1,exp:'Альфа цацраг нь гелийн цөм (2 протон + 2 нейтрон)-ы урсгал'},
+  {id:90,cat:'atomic',q:'Гамма цацраг гэж юу вэ?',choices:['Альфа бөөмс','Электроны урсгал','Өндөр давтамжтай цахилгаан соронзон цацраг','Нейтроны урсгал'],ans:2,exp:'Гамма цацраг нь өндөр давтамжтай цахилгаан соронзон цацраг'},
+  {id:91,cat:'mechanics',q:'Усны нягт хэд вэ?',choices:['100 кг/м³','10 кг/м³','1000 кг/м³','10000 кг/м³'],ans:2,exp:'Усны нягт ρ = 1000 кг/м³'},
+  {id:92,cat:'electricity',q:'Конденсаторын багтаамжийн нэгж аль нь вэ?',choices:['Ватт','Генри','Фарад','Кулон'],ans:2,exp:'Конденсаторын багтаамжийн нэгж Фарад (F)'},
+  {id:93,cat:'optics',q:'Гэрлийн ямар өнгө хамгийн их давтамжтай вэ?',choices:['Улаан','Ногоон','Хөх','Хөх-ягаан'],ans:3,exp:'Хөх-ягаан өнгө хамгийн өндөр давтамжтай'},
+  {id:94,cat:'thermodynamics',q:'Адиабат процесс гэж юу вэ?',choices:['Даралт тогтмол','Температур тогтмол','Дулаан солилцоогүй Q=0','Эзэлхүүн тогтмол'],ans:2,exp:'Адиабат процессд Q=0'},
+  {id:95,cat:'waves',q:'Резонанс гэж юу вэ?',choices:['Долгионы тарарал','Гадны давтамж системийн өөрийн давтамжтай тохирох үед хэлбэлзэл огцом нэмэгдэх','Долгионы сулрал','Интерференцийн нэг хэлбэр'],ans:1,exp:'Резонанс нь гадаад хүчний давтамж системийн өөрийн давтамжтай тохирох үед хэлбэлзлийн далайц огцом нэмэгдэх үзэгдэл'},
+  {id:96,cat:'atomic',q:'Борын загварын гол санаа юу вэ?',choices:['Электрон тогтмол тойрог замд орших боломжтой','Электрон аль ч замд орших боломжтой','Цөм сөрөг цэнэгтэй','Атом хуваагдашгүй'],ans:0,exp:'Борын загварт электрон зөвхөн тогтмол эрчим хүчтэй тойрог замд орших боломжтой'},
+  {id:97,cat:'mechanics',q:'Инерц гэж юу вэ?',choices:['Хурдны хэмжүүр','Биеийн хөдөлгөөний байдлаа өөрчлөхийг эсэргүүцэх шинж','Хүчний хэмжүүр','Энергийн нэгж'],ans:1,exp:'Инерц нь биеийн хөдөлгөөний байдлаа эсэргүүцэх шинж'},
+  {id:98,cat:'electricity',q:'Хүчдэлийн нэгж аль нь вэ?',choices:['Ампер','Ватт','Ом','Вольт'],ans:3,exp:'Хүчдэлийн нэгж Вольт (V)'},
+  {id:99,cat:'thermodynamics',q:'Хийн молекулуудын дундаж кинетик энерги ямартай пропорциональ?',choices:['Даралт','Эзэлхүүн','Абсолют температур','Нягт'],ans:2,exp:'Кинетик онолоор Eₖ = 3/2 kT'},
+  {id:100,cat:'waves',q:'Доплерийн нөлөө гэж юу вэ?',choices:['Долгионы далайц өөрчлөгдөх','Эх үүсвэр буюу ажиглагч хөдөлвөл давтамж өөрчлөгдөх','Долгионы хурд өөрчлөгдөх','Долгионы урт тогтмол байх'],ans:1,exp:'Доплерийн нөлөө: долгионы эх үүсвэр буюу ажиглагч хөдөлвөл ажиглагдах давтамж өөрчлөгдөнө'},
+  {id:101,cat:'atomic',q:'Нейтрон гэж юу вэ?',choices:['Цэнэгтэй хэсэгчлэл','Эерэг цэнэгтэй','Цэнэггүй хэсэгчлэл','Сөрөг цэнэгтэй'],ans:2,exp:'Нейтрон нь цахилгаан цэнэггүй'},
+  {id:102,cat:'mechanics',q:'Нийт импульс мөргөлдөөний дараа ямар байх вэ?',choices:['Нэмэгдсэн','Буурсан','Хэмнэгдсэн','Тодорхойгүй'],ans:2,exp:'Импульсийн хэмнэлтийн хуулиар тусгаарлагдсан системд нийт импульс хэмнэгдэнэ'},
+  {id:103,cat:'mechanics',q:'Уян мөргөлдөөнд юу хэмнэгдэх вэ?',choices:['Зөвхөн импульс','Зөвхөн кинетик энерги','Импульс болон кинетик энерги хоёул','Хоёул хэмнэгдэхгүй'],ans:2,exp:'Уян мөргөлдөөнд импульс болон кинетик энерги хоёул хэмнэгдэнэ'},
+  {id:104,cat:'magnetism',q:'Соронзон хүч ямар нөхцөлд биед үйлчлэхгүй вэ?',choices:['Цэнэг их байхад','Хурд тэг байхад эсвэл B-тэй паралелл хөдлөхөд','Температур өндөр байхад','Масс их байхад'],ans:1,exp:'F = qvBsinθ, v=0 буюу θ=0° үед F=0'},
+  {id:105,cat:'optics',q:'Нийлмэл микроскопын онцлог юу вэ?',choices:['Нэг линз ашиглана','Объектив ба окуляр гэсэн хоёр линзийн систем','Зөвхөн лазер ашиглана','Дифракц ашиглана'],ans:1,exp:'Нийлмэл микроскоп: объектив линз жижиг зургийг томруулж, окуляр линз дахин томруулна'},
+  {id:106,cat:'thermodynamics',q:'Хөргөгч яаж ажилладаг вэ?',choices:['Дулааныг устгана','Дотроос дулааныг гадагш зөөнө','Дулааныг хуримтлуулна','Дулааныг хувиргана'],ans:1,exp:'Хөргөгч термодинамикийн зарчмаар дотор хэсгийн дулааныг гадагш зөөдөг'},
+  {id:107,cat:'waves',q:'Цахилгаан соронзон долгион вакуумд хэдэн м/с хурдтай тархдаг вэ?',choices:['340 м/с','3×10⁶ м/с','3×10⁸ м/с','1500 м/с'],ans:2,exp:'Цахилгаан соронзон долгион вакуумд c = 3×10⁸ м/с'},
+  {id:108,cat:'atomic',q:'Хагас задралын хугацаа гэж юу вэ?',choices:['Бүх атом задрахад шаардагдах цаг','Атомын тооны тал нь задрахад шаардагдах цаг','Задралын хурд','Цацраг идэвхт чанар'],ans:1,exp:'Хагас задралын хугацаа T½ нь атомуудын тооны тал нь задрахад шаардагдах хугацаа'},
+  {id:109,cat:'mechanics',q:'Гравитацийн тогтмол G-ийн утга хэд вэ?',choices:['9.8 м/с²','6.67×10⁻¹¹ Н·м²/кг²','6.67×10¹¹ Н·м²/кг²','9.8 Н/кг'],ans:1,exp:'Гравитацийн тогтмол G = 6.67×10⁻¹¹ Н·м²/кг²'},
+  {id:110,cat:'electricity',q:'Кирхгофийн 1-р хуулиар зангилаанд ямар нөхцөл хангагдах вэ?',choices:['ΣV = 0','ΣI = 0','ΣR = 0','ΣP = 0'],ans:1,exp:'Кирхгофийн 1-р хуулиар зангилаанд орох ба гарах гүйдлүүдийн нийлбэр тэг ΣI=0'},
+  {id:111,cat:'optics',q:'Лазерийн онцлог гэж юу вэ?',choices:['Их давтамжтай','Нэг давтамжтай монохромат, нэг чиглэлтэй','Маш их эрч хүчтэй','Зөвхөн лавгаан'],ans:1,exp:'Лазер нь монохромат, нэг чиглэлтэй, хамтарсан фазтай гэрэл ялгаруулна'},
+  {id:112,cat:'waves',q:'Чичиргээний далайц нэмэгдэхэд дуу яаж өөрчлөгдөх вэ?',choices:['Давтамж нэмэгдэнэ','Чанга болно','Долгионы урт нэмэгдэнэ','Хурд нэмэгдэнэ'],ans:1,exp:'Далайц нь дуу чангыг тодорхойлно'},
+  {id:113,cat:'atomic',q:'Изотоп гэж юу вэ?',choices:['Ижил масстай өөр элемент','Ижил атомын тоо, өөр нейтроны тоотой атомууд','Ижил нейтроны тоо, өөр атомын тоотой','Ижил электроны тоотой'],ans:1,exp:'Изотопууд нь ижил атомын тоо харин нейтроны тоо өөртэй атомууд'},
+  {id:114,cat:'energy',q:'Нарны эрчим хүч ямар физик үзэгдлийн дагуу үйлдвэрлэгддэг вэ?',choices:['Цөмийн задрал','Цөмийн нийлэлт (фузи)','Химийн урвал','Гравитацийн нөлөө'],ans:1,exp:'Нар цөмийн нийлэлтийн (термоядерны) урвалаар энерги ялгаруулдаг'},
+  {id:115,cat:'mechanics',q:'Биеийн тэнцвэрийн нөхцөл аль нь вэ?',choices:['ΣF=0 гагцхүү','ΣM=0 гагцхүү','ΣF=0 ба ΣM=0','Масс тогтмол байх'],ans:2,exp:'Тэнцвэрийн нөхцөл: ΣF=0 ба ΣM=0'},
+  {id:116,cat:'electricity',q:'Тогтмол ба хувьсах гүйдлийн ялгаа юу вэ?',choices:['Хурд','Чиглэл өөрчлөгдөх эсэх','Нэгж','Эрч хүч'],ans:1,exp:'DC: гүйдлийн чиглэл өөрчлөгдөхгүй; AC: гүйдлийн чиглэл периодоор өөрчлөгдөнө'},
+  {id:117,cat:'atomic',q:'Фотоэлектрик нөлөө гэж юу вэ?',choices:['Гэрэл тусахад гэрэл ялгарах','Металлд гэрэл тусахад электрон ялгарах','Электрон ялгарахгүй байх','Гэрэл хугарах'],ans:1,exp:'Фотоэлектрик нөлөө: металлд тохирох давтамжтай гэрэл тусахад электрон ялгарна'},
+  {id:118,cat:'mechanics',q:'Хуурай үрэлт ямар хүчин зүйлсээс хамаарахгүй вэ?',choices:['Үрэлтийн коэффициент','Нормаль хүч','Хавьтах гадаргын талбай','Материалын шинж'],ans:2,exp:'Хуурай үрэлтийн хүч F = μN нь хавьтах гадаргын талбайгаас хамаарахгүй'},
+  {id:119,cat:'thermodynamics',q:'Сублимаци гэж юу вэ?',choices:['Хатуу биеийн шингэн болох','Шингэний хий болох','Хатуу биеийн шингэн дамжалгүй хий болох','Хийн хатуу болох'],ans:2,exp:'Сублимаци нь хатуу биеийн шингэн дамжалгүйгээр шууд хий болох үзэгдэл'},
+  {id:120,cat:'waves',q:'Хөндлөн долгион ба уртын долгионы ялгаа юу вэ?',choices:['Хурдны ялгаа','Чичиргээний чиглэл тархах чиглэлтэй нийцэх эсэх','Давтамжийн ялгаа','Нэгжийн ялгаа'],ans:1,exp:'Уртын долгионд чичиргээ тархах чиглэлтэй параллель; хөндлөн долгионд перпендикуляр'},
+  {id:121,cat:'mechanics',q:'Жигд хурдатгалтай хөдөлгөөний хурдны графикийн хэлбэр ямар байх вэ?',choices:['Параболь','Шулуун шугам','Тойрог','Гиперболь'],ans:1,exp:'v = v₀+at нь шугаман хамаарал тул шулуун шугам'},
+  {id:122,cat:'electricity',q:'Нарны зай цахилгаан энерги яаж үйлдвэрлэдэг вэ?',choices:['Дулаанаар','Фотовольтик нөлөөгөөр','Соронзон нөлөөгөөр','Химийн урвалаар'],ans:1,exp:'Нарны зай фотовольтик нөлөөгөөр нарны гэрлийн фотоныг шингээж цахилгаан үйлдвэрлэдэг'},
+  {id:123,cat:'thermodynamics',q:'Хийн даралт молекулуудын ямар үйлдлээс үүсдэг вэ?',choices:['Соронзон нөлөө','Гравитацийн нөлөө','Хананд мөргөлдсөний үр дүн','Химийн урвал'],ans:2,exp:'Хийн даралт нь молекулуудын ханатай мөргөлдсөний үр дүнд үүснэ'},
+  {id:124,cat:'optics',q:'Призм дахь гэрлийн дисперс юу вэ?',choices:['Гэрэл тусах','Долгионы урт бүрийн хугарлын индекс өөр тул тарах','Гэрэл хугарах','Гэрэл сулрах'],ans:1,exp:'Дисперс нь цагаан гэрэл призмд өнгөнүүдэд тарах үзэгдэл'},
+  {id:125,cat:'mechanics',q:'Тойрог замд хөдөлж байгаа биед ямар хүч байнга үйлчилдэг вэ?',choices:['Гүйцэтгэх хүч','Инерцийн хүч','Төвд чиглэсэн хүч','Үрэлтийн хүч'],ans:2,exp:'Тойрог хөдөлгөөнд биед тойргийн төв рүү чиглэсэн хүч байнга үйлчилдэг'},
+  {id:126,cat:'waves',q:'Харагдахуйц гэрэл ямар долгионы уртын диапазонд байдаг вэ?',choices:['100-400 нм','400-700 нм','700-1000 нм','1-100 мм'],ans:1,exp:'Харагдахуйц гэрэл 400-700 нм'},
+  {id:127,cat:'atomic',q:'Масс тоо гэж юу вэ?',choices:['Протоны тоо','Нейтроны тоо','Протон ба нейтроны нийт тоо','Электроны тоо'],ans:2,exp:'Масс тоо A = протонуудын тоо Z + нейтронуудын тоо N'},
+  {id:128,cat:'thermodynamics',q:'Хийн даралт нэмэгдэхэд (V=const) температур яаж өөрчлөгдөх вэ?',choices:['Буурна','Тогтмол','Нэмэгдэнэ','Хамаагүй'],ans:2,exp:'Гэй-Люссакийн хуулиар V=const үед P/T=const, P нэмэгдэхэд T нэмэгдэнэ'},
+  {id:129,cat:'electricity',q:'Трансформатор юунд хэрэглэгдэх вэ?',choices:['Дүрстийг өөрчлөхөд','Хүчдэлийг нэмэгдүүлэх эсвэл бууруулахад','Гүйдлийг тогтмол болгоход','Давтамж өөрчлөхөд'],ans:1,exp:'Трансформатор нь цахилгаан хүчдэлийн утгыг өөрчлөхөд ашиглагдана'},
+  {id:130,cat:'mechanics',q:'Нягт 2000 кг/м³, эзэлхүүн 0.5 м³ бол масс хэд вэ?',choices:['4000 кг','1000 кг','2500 кг','1500 кг'],ans:1,exp:'m = ρV = 2000×0.5 = 1000 кг'},
+  {id:131,cat:'energy',q:'Чөлөөт унах дахь нийт механик энерги яаж өөрчлөгдөх вэ?',choices:['Нэмэгдэнэ','Буурна','Хэмнэгдэнэ','Тогтмол өсч байна'],ans:2,exp:'Агаарын эсэргүүцэлгүй бол нийт механик энерги хэмнэгдэнэ'},
+  {id:132,cat:'electricity',q:'LED юуг хувиргадаг вэ?',choices:['Дулаан','Дуу','Гэрэл','Хөдөлгөөн'],ans:2,exp:'LED нь цахилгаан энергийг гэрлийн энерги болгон хувиргадаг'},
+  {id:133,cat:'atomic',q:'Аннигиляц гэж юу вэ?',choices:['Бөөмийн задрал','Бөөм ба эсрэг бөөмийн мөргөлдөж фотон болон хувирах','Цөмийн нийлэлт','Электроны шилжилт'],ans:1,exp:'Аннигиляц нь бөөм ба эсрэг бөөм мөргөлдөж гамма фотон болон хувирах'},
+  {id:134,cat:'waves',q:'Их давтамжтай долгион энергийн хувьд ямар байдаг вэ?',choices:['Бага энергитэй','Их энергитэй','Давтамжаас хамааралгүй','Долгионы урттай тэнцүү'],ans:1,exp:'E = hf, давтамж их байх тусам фотоны энерги их байна'},
+  {id:135,cat:'mechanics',q:'Зэрэг хурдатгалтай хөдөлгөөн гэж юу вэ?',choices:['Хурд тогтмол','Хурдатгал тогтмол','Шилжилт тогтмол','Хүч тогтмол'],ans:1,exp:'Зэрэг хурдатгалтай хөдөлгөөнд хурдатгал a = const тогтмол байна'},
+  {id:136,cat:'electricity',q:'Супер дамжуулагч гэж юу вэ?',choices:['Маш их эсэргүүцэлтэй','Тэг эсэргүүцэлтэй','Тогтмол эсэргүүцэлтэй','Температур өсвөл эсэргүүцэл өснө'],ans:1,exp:'Супер дамжуулагч нь тодорхой температурт хүрэхэд цахилгааны эсэргүүцэл тэг болдог'},
+  {id:137,cat:'optics',q:'Гэрлийн поляризаци гэж юу вэ?',choices:['Гэрэл тарах','Гэрлийн долгионы чиглэл нэг тэнхлэгт болох','Гэрэл хугарах','Гэрэл сулрах'],ans:1,exp:'Поляризаци нь гэрлийн цахилгаан орны чичиргээ нэг хавтгайд болох үзэгдэл'},
+  {id:138,cat:'atomic',q:'Кваркийн онол юуг тайлбарладаг вэ?',choices:['Электроны бүтэц','Протон ба нейтрон кварк гэсэн жижиг хэсэгчлэлүүдээс тогтоно','Атомын бүтэц','Нейтриног'],ans:1,exp:'Стандарт загварт протон (uud) ба нейтрон (udd) нь кваркуудаас тогтоно'},
+  {id:139,cat:'mechanics',q:'Биеийн хоёр тэнцвэрийн нөхцлийн 2-р нь юу вэ?',choices:['ΣF=0','ΣM=0 (нийт момент тэг)','ΣE=0','ΣP=0'],ans:1,exp:'Тэнцвэрийн 2-р нөхцөл: нийт момент ΣM=0'},
+  {id:140,cat:'thermodynamics',q:'Хийн нэг моль дэх молекулуудын тоо (Авогадрогийн тоо) хэд вэ?',choices:['3.14×10²³','6.02×10²³','9.8×10²³','1.38×10²³'],ans:1,exp:'Авогадрогийн тоо Nₐ = 6.02×10²³ моль⁻¹'},
+  {id:141,cat:'mechanics',q:'Уртын хэмжилтийн SI нэгж аль нь вэ?',choices:['Сантиметр','Километр','Метр','Дюйм'],ans:2,exp:'Уртын SI нэгж метр (м)'},
+  {id:142,cat:'electricity',q:'Газардуулга (заземление) юунд хэрэглэгддэг вэ?',choices:['Чадал нэмэгдүүлэхэд','Аюулгүй байдалд: алдааны гүйдлийг газарт дамжуулахад','Эсэргүүцэл нэмэгдүүлэхэд','Давтамж нэмэгдүүлэхэд'],ans:1,exp:'Газардуулга нь алдааны гүйдлийг газарт дамжуулж хүнийг гэмтлээс хамгаалдаг'},
+  {id:143,cat:'atomic',q:'Ураны атомын тоо хэд вэ?',choices:['82','90','92','94'],ans:2,exp:'Уран U-238 атомын тоо 92'},
+  {id:144,cat:'waves',q:'Микроутасны давтамж ямар диапазонд байдаг вэ?',choices:['3 Гц-30 кГц','30 кГц-300 МГц','300 МГц-300 ГГц','300 ГГц дээш'],ans:2,exp:'Микроутас 300 МГц-аас 300 ГГц хүртэлх давтамжтай'},
+  {id:145,cat:'thermodynamics',q:'Нэг моль идеал хийн хийн тогтмол R хэд вэ?',choices:['6.02×10²³','8.314 Ж/(моль·К)','1.38×10⁻²³','9.8'],ans:1,exp:'Хийн универсал тогтмол R = 8.314 Ж/(моль·К)'},
+  {id:146,cat:'optics',q:'Нүд хэрхэн зургийг зөв хардаг вэ?',choices:['Эвэршилт гэрлийн тусламжтайгаар','Торлог бүрхэвч дээр бодит урвуу зураг үүсдэг','Хэт авиан долгионоор','Инфраулаан цацрагаар'],ans:1,exp:'Нүдний линз нь торлог бүрхэвч дээр бодит урвуу зураг үүсгэдэг'},
+  {id:147,cat:'mechanics',q:'Биеийн жингийн хүч болон нормаль хүч хэзээ тэнцүү байдаг вэ?',choices:['Бие хэвтээ гадаргад тайван байхад','Бие хэвийсэн гадаргад байхад','Бие хөдөлж байхад','Хэзээ ч тэнцүү байдаггүй'],ans:0,exp:'Хэвтээ гадаргад тайван байх биед N = mg'},
+  {id:148,cat:'energy',q:'Нийлмэл машины ААК ямар хэмжигдэхүүнтэй харьцуулахад бага байдаг вэ?',choices:['0%','50%','100%','200%'],ans:2,exp:'Бодит машины ААК үргэлж 100%-аас бага байдаг (дулааны алдагдал гэх мэт)'},
+  {id:149,cat:'magnetism',q:'Соленоид гэж юу вэ?',choices:['Конденсатор','Олон ороот дугуй боомт','Трансформатор','Диод'],ans:1,exp:'Соленоид нь олон давхар ороосон дугуй боомт'},
+  {id:150,cat:'waves',q:'Акустик хэмжилтийн нэгж дБ юуг хэмждэг вэ?',choices:['Давтамж','Дуу чимээний эрч хүч','Долгионы урт','Хурд'],ans:1,exp:'Децибел нь дуу чимээний эрч хүч буюу чангын нэгж'},
+  {id:151,cat:'mechanics',q:'Биеийн хурд хугацааны хувьд тогтмол байвал хурдатгал нь хэд вэ?',choices:['Их утга','Бага утга','Тэг','Тодорхойгүй'],ans:2,exp:'Хурд тогтмол бол Δv=0, тиймээс a = Δv/Δt = 0'},
+  {id:152,cat:'electricity',q:'Батарейд гүйдэл урсахад хүчдэл яагаад буурдаг вэ?',choices:['ЭМХ буурдаг учраас','Дотоод эсэргүүцэл дээр хүчдэл унадаг учраас','Гүйдэл нэмэгддэг учраас','Эсэргүүцэл нэмэгддэг учраас'],ans:1,exp:'U = ε - Ir, дотоод эсэргүүцэл r дээр Ir хүчдэл унана'},
+  {id:153,cat:'thermodynamics',q:'Ууршилт гэж юу вэ?',choices:['Хатуу биеийн шингэн болох','Шингэний гадаргуугаас хий болон тарах','Хийн шингэн болох','Шингэний хатуу болох'],ans:1,exp:'Ууршилт нь шингэний гадаргуугаас молекулуудын хий болон тарах үзэгдэл'},
+  {id:154,cat:'optics',q:'Луупийн томруулах чадвар яаж нэмэгддэг вэ?',choices:['Фокусын зай нэмэгдэхэд','Фокусын зай буурахад','Хэмжээ нэмэгдэхэд','Масс нэмэгдэхэд'],ans:1,exp:'M ≈ 25/f, фокусын зай f буурахад M нэмэгдэнэ'},
+  {id:155,cat:'atomic',q:'Бета цацраг гэж юу вэ?',choices:['Альфа бөөмс','Гамма цацраг','Электрон буюу позитроны урсгал','Нейтроны урсгал'],ans:2,exp:'Бета цацраг нь электрон (β⁻) буюу позитрон (β⁺)-ы урсгал'},
+  {id:156,cat:'mechanics',q:'Буулт (шилжилт) гэж юу вэ?',choices:['Хөдөлгөөний хурд','Байрлалын өөрчлөлт (вектор)','Биеийн масс','Хүчний чиглэл'],ans:1,exp:'Буулт нь эхлэлийн ба эцсийн байрлалын хоорондох векторын зөрүү'},
+  {id:157,cat:'waves',q:'Хэт авиан долгион (ультрасаунд) давтамж ямар байдаг вэ?',choices:['20 Гц-ээс доош','20 Гц-20 кГц','20 кГц-ээс дээш','1 МГц-ээс дээш'],ans:2,exp:'Хэт авиан долгион 20 кГц-ээс дээш давтамжтай'},
+  {id:158,cat:'electricity',q:'Омметр юу хэмждэг вэ?',choices:['Гүйдэл','Хүчдэл','Эсэргүүцэл','Чадал'],ans:2,exp:'Омметр нь цахилгааны эсэргүүцэл хэмждэг'},
+  {id:159,cat:'thermodynamics',q:'Хайлах температур гэж юу вэ?',choices:['Хий болох температур','Хатуу биеийн шингэн болж эхлэх температур','Шингэний хий болж эхлэх температур','Бие задрах температур'],ans:1,exp:'Хайлах температур нь хатуу биеийн шингэн болж хувирах температур'},
+  {id:160,cat:'atomic',q:'Цөмийн холбооны энерги гэж юу вэ?',choices:['Электрон ба протоны хоорондох энерги','Цөмийн нуклонуудыг холбоод байдаг энерги','Протон ба нейтроны кинетик энерги','Атомын ионжуулах энерги'],ans:1,exp:'Цөмийн холбооны энерги нь нуклонуудыг цөмд нягт холбоод байдаг энерги'},
+  {id:161,cat:'mechanics',q:'Хурд тойрог замд хэд хэд байдаг вэ?',choices:['Нэг чиглэлтэй тогтмол','Байнга чиглэлээ өөрчилдөг','Тогтмол тэг','Нэмэгдэж байдаг'],ans:1,exp:'Тойрог хөдөлгөөнд хурдны хэмжэ тогтмол байж болох ч чиглэл байнга өөрчлөгдөнө'},
+  {id:162,cat:'electricity',q:'P-N уулзвар гэж юу вэ?',choices:['Хоёр металлын уулзвар','P-төрлийн ба N-төрлийн хагас дамжуулагчийн уулзвар','Хоёр конденсаторын уулзвар','Трансформаторын уулзвар'],ans:1,exp:'P-N уулзвар нь p-төрлийн болон n-төрлийн хагас дамжуулагчийн холбоос'},
+  {id:163,cat:'waves',q:'Гэрлийн поляризаци ямар долгионы шинж вэ?',choices:['Уртын долгион','Хөндлөн долгион','Хоёуланд','Долгион биш'],ans:1,exp:'Поляризаци нь зөвхөн хөндлөн долгионд тохиолддог шинж'},
+  {id:164,cat:'atomic',q:'Ядерный задрал ба нийлэлтийн аль нь их энерги ялгаруулдаг вэ?',choices:['Задрал','Нийлэлт','Тэнцүү','Хамаарахгүй'],ans:1,exp:'Цөмийн нийлэлт нь задралаас их энерги ялгаруулдаг'},
+  {id:165,cat:'thermodynamics',q:'Термодинамикийн 2-р хуулийн агуулга юу вэ?',choices:['Энерги хэмнэгдэнэ','Дулаан хүйтнээс халуун руу өөрөө шилжих боломжгүй','Даралт тогтмол','Масс хэмнэгдэнэ'],ans:1,exp:'Термодинамикийн 2-р хуулиар дулаан аяндаа хүйтнээс халуун руу шилжиж чадахгүй'},
+  {id:166,cat:'mechanics',q:'Хэвтэх гадаргад хөдөлгөөн хийж буй биед нормаль хүч ямар байх вэ?',choices:['Тэг','Жинтэй тэнцүү','Жингийн хүч дэх зэрэг нэгэн зүгийн хэсэг','Хамаарахгүй'],ans:1,exp:'Хэвтээ гадаргад N = mg буюу жинтэй тэнцүү'},
+  {id:167,cat:'energy',q:'Гуков хуулийн томьёо аль нь вэ?',choices:['F = kx²','F = k/x','F = kx','F = x/k'],ans:2,exp:'Гуков хуулиар F = kx, k-уян хатны коэффициент, x-деформаци'},
+  {id:168,cat:'electricity',q:'Конденсатор цуваа холбогдоход ямар утга тэнцүү байдаг вэ?',choices:['Хүчдэл','Цэнэг','Энерги','Багтаамж'],ans:1,exp:'Цуваа холбосон конденсаторуудад цэнэг Q тэнцүү байдаг'},
+  {id:169,cat:'magnetism',q:'Баруун гарын дүрмийг юунд хэрэглэдэг вэ?',choices:['Кулоны хуулинд','Гүйдлийн магнит орны чиглэл тодорхойлоход','Омын хуулинд','Фарадейн хуулинд'],ans:1,exp:'Баруун гарын дүрмийг гүйдэл дамжуулагчийн магнит орны чиглэл тодорхойлоход ашиглана'},
+  {id:170,cat:'waves',q:'Нар далайны гадаргыг халааж буй нь дулааны ямар хэлбэр вэ?',choices:['Дамжуулал','Конвекц','Цацраг','Диффуз'],ans:2,exp:'Нар вакуумаар дулааны цацраг дамжуулан газарт халаана'},
+  {id:171,cat:'atomic',q:'Протоны масс электронтой харьцуулахад?',choices:['Электроноос бага','Электроноос ойролцоо','Электроноос 1836 дахин их','Хоёуланд тэнцүү'],ans:2,exp:'Протоны масс ≈ 1836×электроны масс'},
+  {id:172,cat:'mechanics',q:'Хүрд тойрог дэх нэг бүрэн эргэлтийн өнцөг хэд вэ?',choices:['180°','90°','360° (2π рад)','270°'],ans:2,exp:'Нэг бүрэн эргэлт 360° = 2π радиан'},
+  {id:173,cat:'electricity',q:'Гэр ахуйн цахилгаан хэлхээнд зарим хэсгийг унтраахад бусад ажиллана. Ямар холболт вэ?',choices:['Цуваа','Зэрэгцээ','Холимог','Хөрсжилт'],ans:1,exp:'Гэр ахуйн хэлхээнд хэрэгслийг зэрэгцээ холбосон'},
+  {id:174,cat:'waves',q:'Дуун долгион 20°C агаарт хэдэн м/с хурдтай вэ?',choices:['300 м/с','320 м/с','340 м/с','360 м/с'],ans:2,exp:'Дуун долгион 20°C агаарт ойролцоогоор 340 м/с'},
+  {id:175,cat:'thermodynamics',q:'Хийн даралт буурахад (T=const) эзэлхүүн яаж өөрчлөгдөх вэ?',choices:['Буурна','Нэмэгдэнэ','Тогтмол','Тодорхойгүй'],ans:1,exp:'Бойлийн хуулиар T=const үед PV=const, P буурахад V нэмэгдэнэ'},
+  {id:176,cat:'atomic',q:'Куперийн хос гэж юу вэ?',choices:['Протон-нейтроны хос','Супер дамжуулалтад хамтарч хөдөлдөг электроны хос','Позитрон-электроны хос','Квантын нэгж'],ans:1,exp:'Куперийн хос нь BCS онолоор супер дамжуулагч дахь электронуудын хос'},
+  {id:177,cat:'mechanics',q:'Хуурай гадаргад хэвтэх биеийн статик үрэлтийн коэффициент кинетик үрэлтийн коэффициенттэй харьцуулахад?',choices:['Бага байдаг','Тэнцүү байдаг','Их байдаг','Хамаарахгүй'],ans:2,exp:'Статик (тайван) үрэлтийн коэффициент кинетик үрэлтийн коэффициентоос ихэвчлэн их байна'},
+  {id:178,cat:'electricity',q:'Ваттын нэгжийг үндсэн нэгжүүдээр илэрхийлэхэд?',choices:['кг·м/с','кг·м²/с²','кг·м²/с³','кг/м·с'],ans:2,exp:'1 Вт = 1 Ж/с = кг·м²/с³'},
+  {id:179,cat:'optics',q:'Голографи гэж юу вэ?',choices:['Гэрэл тарааж буй шил','Лазерийн интерференцийг ашиглан 3D зургийг хадгалах технологи','Гэрэл нэвтрүүлдэггүй хавтас','Нарийн торны нэгж'],ans:1,exp:'Голографи нь лазерийн гэрлийн интерференцийн хэвийг хальс дээр бичиж 3D дүрс хадгалах технологи'},
+  {id:180,cat:'atomic',q:'Рентген цацраг (X-туяа) гэж юу вэ?',choices:['Хэт улаан','Хэт ягаан','Богино долгионтой цахилгаан соронзон цацраг','Бета цацраг'],ans:2,exp:'Рентген цацраг нь 0.01-10 нм долгионы урттай өндөр энергитэй цахилгаан соронзон цацраг'},
+  {id:181,cat:'mechanics',q:'Биеийн байрлалд хамаарах потенциал энергийг агуулдаг хүч аль нь вэ?',choices:['Үрэлтийн хүч','Консерватив хүч','Кинетик хүч','Динамик хүч'],ans:1,exp:'Консерватив хүч нь потенциал энергитэй холбоотой, хийсэн ажил замаас хамаарахгүй'},
+  {id:182,cat:'electricity',q:'Кирхгофийн 2-р хуулийн томьёо аль нь вэ?',choices:['ΣI = 0','ΣV = 0','ΣR = 0','ΣE = IR'],ans:1,exp:'Кирхгофийн 2-р хуулиар гогцоонд ΣV=0'},
+  {id:183,cat:'thermodynamics',q:'Энтропийн нэгж аль нь вэ?',choices:['Жоуль','Ватт','Жоуль/Кельвин','Кельвин'],ans:2,exp:'Энтропийн нэгж Ж/К'},
+  {id:184,cat:'waves',q:'Хамгийн богино долгионы урттай цахилгаан соронзон цацраг аль нь вэ?',choices:['Улаан гэрэл','Рентген','Гамма цацраг','Микроутас'],ans:2,exp:'Гамма цацраг хамгийн богино долгионы урттай'},
+  {id:185,cat:'atomic',q:'Атомын Резерфордын загварын гол алдаа юу байсан вэ?',choices:['Цөм байхгүй гэж үзсэн','Электрон хэрхэн тогтвортой эргэдгийг тайлбарлаж чадаагүй','Протоныг нейтронтой андуурсан','Масс тоог буруу тооцсон'],ans:1,exp:'Резерфордын загвар электрон тойрог замд эргэхэд яагаад энерги алдаж цөмд унахгүйг тайлбарлаж чадаагүй'},
+  {id:186,cat:'mechanics',q:'Хугацааны SI нэгж аль нь вэ?',choices:['Минут','Цаг','Секунд','Өдөр'],ans:2,exp:'Хугацааны SI нэгж секунд (с)'},
+  {id:187,cat:'electricity',q:'Хүчдэлийн хуваагч хэлхээнд хүчдэл яаж хуваагдах вэ?',choices:['Тэнцүү хуваагдана','Эсэргүүцэлтэй пропорциональ','Эсэргүүцлийн урвуу пропорциональ','Хуваагдахгүй'],ans:1,exp:'Цуваа холболтод хүчдэл эсэргүүцэлтэй пропорциональ хуваагдана U = IR'},
+  {id:188,cat:'waves',q:'Долгионы далайц гэж юу вэ?',choices:['Давтамж','Тэнцвэрийн байрлалаас хамгийн их хазайлт','Долгионы урт','Хурд'],ans:1,exp:'Далайц A нь тэнцвэрийн байрлалаас хамгийн их хазайлт'},
+  {id:189,cat:'thermodynamics',q:'Хийн хоёр дахь нь ямар төлөв рүү хувирах процессыг конденсаци гэдэг вэ?',choices:['Хатуу болох','Дахин хий болох','Шингэн болох','Плазм болох'],ans:2,exp:'Конденсаци нь хийн шингэн болох үзэгдэл'},
+  {id:190,cat:'atomic',q:'Нарны гэрлийн долгионы урт ямар диапазонд байдаг вэ?',choices:['Зөвхөн гамма цацраг','Харагдахуйц болон хэт ягаан, хэт улааныг агуулсан өргөн диапазон','Зөвхөн рентген','Зөвхөн микроутас'],ans:1,exp:'Нарны цацраг нь харагдахуйц гэрлийн голлох хэсгийг агуулж хэт ягаан болон инфраулаанаар дагнасан байдаг'},
+  {id:191,cat:'mechanics',q:'Консерватив бус хүч гэж юу вэ?',choices:['Таталцлын хүч','Цахилгааны хүч','Үрэлтийн хүч','Уян хатны хүч'],ans:2,exp:'Үрэлтийн хүч нь консерватив бус - хийсэн ажил замаас хамаарна'},
+  {id:192,cat:'electricity',q:'Диод ямар чиглэлд гүйдэл нэвтрүүлдэг вэ?',choices:['Хоёр чиглэлд','Зөвхөн нэг чиглэлд','Чиглэлгүй','Хамаарахгүй'],ans:1,exp:'Диод нь зөвхөн нэг чиглэлд гүйдэл нэвтрүүлдэг'},
+  {id:193,cat:'waves',q:'Рентген долгионы урт ямар диапазонд байдаг вэ?',choices:['400-700 нм','0.01-10 нм','1-100 мм','0.1-1 мм'],ans:1,exp:'Рентген цацрагийн долгионы урт 0.01-10 нм'},
+  {id:194,cat:'atomic',q:'Цөмийн задралын үеэр ялгарах энерги хаана хадгалагддаг байсан вэ?',choices:['Электронд','Нейтронд','Масс-энергийн холбооны дагуу масс дефектэд','Протонд'],ans:2,exp:'Масс дефект нь E=mc² томьёогоор энерги болж хувирна'},
+  {id:195,cat:'mechanics',q:'Шингэний гадаргуугийн хүч (surface tension) яаж тодорхойлогдох вэ?',choices:['Масс ба хурд','Нэгж уртын энерги','Нягт ба эзэлхүүн','Даралт ба талбай'],ans:1,exp:'Гадаргуугийн хүч нь нэгж уртад ногдох энерги буюу хүч гэж тодорхойлогдоно'},
+  {id:196,cat:'electricity',q:'Трансформаторын орооны харьцаа n₁/n₂ = U₁/U₂ гэсэн томьёоны утга юу вэ?',choices:['Орооны тоо хүчдэлтэй пропорциональ','Гүйдэл нэмэгдэнэ','Энерги алдагдана','Чадал нэмэгдэнэ'],ans:0,exp:'Трансформаторын орооны тоо хүчдэлтэй пропорциональ: n₁/n₂ = U₁/U₂'},
+  {id:197,cat:'waves',q:'Стоячий долгион гэж юу вэ?',choices:['Нэг чиглэлд тархах долгион','Хоёр эсрэг чиглэлд тархах ижил давтамжтай долгионы нийлэлтээс үүсэх','Амплитуд тогтмол долгион','Поляризаци хийгдсэн долгион'],ans:1,exp:'Стоячий долгион нь хоёр эсрэг чиглэлд тархах ижил давтамжтай долгионы нийлэлтээс үүснэ'},
+  {id:198,cat:'atomic',q:'Хагас задралын хугацаа T½ ба задралын тогтмол λ хоорондын хамаарал юу вэ?',choices:['T½ = λ','T½ = 1/λ','T½ = ln2/λ','T½ = λ/2'],ans:2,exp:'T½ = ln2/λ = 0.693/λ'},
+  {id:199,cat:'mechanics',q:'Хүч ба шилжилт перпендикуляр байвал хийсэн ажил хэд вэ?',choices:['W = Fd','W = F/d','W = 0','W = 2Fd'],ans:2,exp:'W = Fd·cos90° = Fd×0 = 0, перпендикуляр хүч ажил хийдэггүй'},
+  {id:200,cat:'electricity',q:'Тогтмол гүйдлийн хэлхээнд индукц (L) ямар үүрэг гүйцэтгэдэг вэ?',choices:['Гүйдлийг нэмэгдүүлнэ','Гүйдлийн өөрчлөлтийг эсэргүүцнэ','Хүчдэлийг нэмэгдүүлнэ','Эсэргүүцлийг нэмэгдүүлнэ'],ans:1,exp:'Индукц нь гүйдлийн өөрчлөлтийг эсэргүүцдэг: ε = -L(dI/dt)'},
+];
+const MOTIVATIONS=[
+  '"Физик бол байгалийн хэл" — Галилео Галилей',
+  '"Хамгийн чухал зүйл бол асуухаа болихгүй байх" — Альберт Эйнштейн',
+  '"Мэдлэг бол хамгийн хүчирхэг зэвсэг" — Нельсон Мандела',
+  '"Амжилтанд хүрэх цорын ганц арга бол хичээл зүтгэл"',
+  '"Оюун ухаан дасгалжихгүй бол мулгарна"',
+  '"Физик судлах нь ертөнцийг ойлгох явдал"',
+  '"Тест бүр шинэ боломж, алдаа бүр сургамж"',
+  '"Өнөөдрийн хичээл маргаашийн амжилт"',
+];
+let currentPage='home';
+let activeFilter='all';
+let quizQuestions=[];
+let currentQuestion=0;
+let score=0;
+let answered=false;
+let timerInterval=null;
+let timeLeft=30;
+let timeLimitSetting=30;
+let quizSettings={};
+let stats=JSON.parse(localStorage.getItem('physicsiq_stats')||'{"totalQuizzes":0,"totalCorrect":0,"totalAnswered":0,"streak":0,"lastDate":"","history":[]}');
+function saveStats(){localStorage.setItem('physicsiq_stats',JSON.stringify(stats))}
+function navigateTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById(page+'Page').classList.add('active');
+  document.querySelector('[data-page="'+page+'"]').classList.add('active');
+  currentPage=page;
+  if(page==='formulas')renderFormulas();
+  if(page==='stats')renderStats();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-link').forEach(link=>{
+  link.addEventListener('click',e=>{e.preventDefault();navigateTo(link.dataset.page)});
+});
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeToggle').innerHTML=isDark?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>';
+});
+function renderHome(){
+  const grid=document.getElementById('catsGrid');
+  grid.innerHTML=CATEGORIES.map(c=>{
+    const count=FORMULAS.filter(f=>f.cat===c.id).length;
+    return '<div class="cat-card" onclick="navigateTo(\'formulas\');setFilter(\''+c.id+'\')" style="border-color:'+c.color+'22"><div class="cat-icon">'+c.icon+'</div><div class="cat-name">'+c.name+'</div><div class="cat-count">'+count+' томьёо</div></div>';
+  }).join('');
+  const daily=FORMULAS[new Date().getDate()%FORMULAS.length];
+  document.getElementById('dailyCard').innerHTML='<div class="daily-header"><i class="fas fa-calendar-day"></i> Өдрийн томьёо</div><div class="daily-formula">'+daily.eq+'</div><div class="daily-name">'+daily.name+'</div><div style="color:var(--text2);font-size:0.8rem;margin-top:8px">'+daily.desc+'</div>';
+  const motiv=MOTIVATIONS[new Date().getDate()%MOTIVATIONS.length];
+  document.getElementById('motivCard').innerHTML='<div class="motiv-icon"><i class="fas fa-lightbulb"></i></div><div class="motiv-text">'+motiv+'</div>';
+  updateStreak();
+}
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(stats.lastDate!==today){
+    const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+    if(stats.lastDate===yesterday.toDateString()){stats.streak++}
+    else if(stats.lastDate!==today){stats.streak=1}
+    stats.lastDate=today;saveStats();
+  }
+  document.getElementById('streakCount').textContent=stats.streak;
+}
+function renderFormulas(filter,search){
+  const f=filter||activeFilter;
+  const s=search!==undefined?search:(document.getElementById('formulaSearch')||{}).value||'';
+  let list=FORMULAS;
+  if(f!=='all')list=list.filter(x=>x.cat===f);
+  if(s)list=list.filter(x=>x.name.toLowerCase().includes(s.toLowerCase())||x.eq.toLowerCase().includes(s.toLowerCase())||x.desc.toLowerCase().includes(s.toLowerCase()));
+  const tabs=document.getElementById('filterTabs');
+  tabs.innerHTML='<button class="filter-tab '+(activeFilter==='all'?'active':'')+'" onclick="setFilter(\'all\')">Бүгд ('+FORMULAS.length+')</button>'+CATEGORIES.map(c=>'<button class="filter-tab '+(activeFilter===c.id?'active':'')+'" onclick="setFilter(\''+c.id+'\')">'+c.icon+' '+c.name+'</button>').join('');
+  const grid=document.getElementById('formulasGrid');
+  if(!list.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-search"></i><p>Томьёо олдсонгүй</p></div>';return}
+  grid.innerHTML=list.map(f=>{
+    const cat=CATEGORIES.find(c=>c.id===f.cat);
+    return '<div class="formula-card" onclick="showFormulaModal('+f.id+')"><div class="formula-cat-badge" style="background:'+cat.color+'22;color:'+cat.color+';border:1px solid '+cat.color+'44">'+cat.icon+' '+cat.name+'</div><div class="formula-name">'+f.name+'</div><div class="formula-eq">'+f.eq+'</div><div class="formula-desc">'+f.desc+'</div><div class="formula-unit"><i class="fas fa-ruler"></i> '+f.unit+'</div></div>';
+  }).join('');
+}
+function setFilter(id){activeFilter=id;renderFormulas(id)}
+function clearSearch(){document.getElementById('formulaSearch').value='';renderFormulas(activeFilter,'')}
+document.getElementById('formulaSearch').addEventListener('input',e=>{renderFormulas(activeFilter,e.target.value)});
+function showFormulaModal(id){
+  const f=FORMULAS.find(x=>x.id===id);
+  const cat=CATEGORIES.find(c=>c.id===f.cat);
+  document.getElementById('modalBody').innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:1.5rem">'+cat.icon+'</span><span style="font-size:0.8rem;color:'+cat.color+';font-weight:600;text-transform:uppercase">'+cat.name+'</span></div><h3 style="font-size:1.2rem;font-weight:800;margin-bottom:4px">'+f.name+'</h3><div class="modal-formula-eq">'+f.eq+'</div><div class="modal-section"><div class="modal-section-title">Тайлбар</div><div class="modal-section-body">'+f.desc+'</div></div><div class="modal-section"><div class="modal-section-title">Хэмжих нэгж</div><div class="modal-section-body">'+f.unit+'</div></div><div class="modal-section"><div class="modal-section-title">Жишээ</div><div class="example-box">'+f.example+'</div></div>';
+  document.getElementById('formulaModal').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('formulaModal').classList.add('hidden')}
+function populateQuizCategories(){
+  const sel=document.getElementById('quizCategory');
+  sel.innerHTML='<option value="all">Бүгд</option>'+CATEGORIES.map(c=>'<option value="'+c.id+'">'+c.icon+' '+c.name+'</option>').join('');
+}
+function startQuiz(){
+  const count=parseInt(document.getElementById('questionCount').value);
+  const cat=document.getElementById('quizCategory').value;
+  timeLimitSetting=parseInt(document.getElementById('timeLimit').value);
+  quizSettings={count,cat,timeLimit:timeLimitSetting};
+  let pool=cat==='all'?[...QUESTIONS]:QUESTIONS.filter(q=>q.cat===cat);
+  pool=pool.sort(()=>Math.random()-0.5).slice(0,Math.min(count,pool.length));
+  quizQuestions=pool;currentQuestion=0;score=0;answered=false;
+  document.getElementById('quizStart').classList.add('hidden');
+  document.getElementById('quizResult').classList.add('hidden');
+  document.getElementById('quizActive').classList.remove('hidden');
+  showQuestion();
+}
+function showQuestion(){
+  const q=quizQuestions[currentQuestion];
+  const cat=CATEGORIES.find(c=>c.id===q.cat);
+  document.getElementById('qCounter').innerHTML='<i class="fas fa-list"></i> '+(currentQuestion+1)+'/'+quizQuestions.length;
+  document.getElementById('qScore').innerHTML='<i class="fas fa-star"></i> '+score;
+  document.getElementById('qCategory').innerHTML=cat.icon+' '+cat.name;
+  document.getElementById('qNumber').textContent='Асуулт '+(currentQuestion+1);
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('progressBar').style.width=(currentQuestion/quizQuestions.length*100)+'%';
+  document.getElementById('explanation').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+  answered=false;
+  const labels=['A','B','C','D'];
+  document.getElementById('choices').innerHTML=q.choices.map((c,i)=>'<button class="choice-btn" onclick="selectAnswer('+i+')"><span class="choice-label">'+labels[i]+'</span><span>'+c+'</span></button>').join('');
+  if(timeLimitSetting>0){
+    clearInterval(timerInterval);timeLeft=timeLimitSetting;updateTimerDisplay();
+    const arc=document.getElementById('timerArc');
+    const circ=2*Math.PI*26;arc.style.strokeDasharray=circ;arc.style.strokeDashoffset=0;
+    timerInterval=setInterval(()=>{
+      timeLeft--;updateTimerDisplay();
+      arc.style.strokeDashoffset=(1-(timeLeft/timeLimitSetting))*circ;
+      if(timeLeft<=5){arc.style.stroke='var(--red)'}else{arc.style.stroke='var(--blue)'}
+      if(timeLeft<=0){clearInterval(timerInterval);selectAnswer(-1)}
+    },1000);
+    document.querySelector('.timer-wrap').style.display='block';
+  }else{document.querySelector('.timer-wrap').style.display='none'}
+}
+function updateTimerDisplay(){document.getElementById('timerNum').textContent=timeLeft}
+function selectAnswer(idx){
+  if(answered)return;answered=true;clearInterval(timerInterval);
+  const q=quizQuestions[currentQuestion];
+  const btns=document.querySelectorAll('.choice-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(idx===q.ans){score++;btns[idx].classList.add('correct');document.getElementById('qScore').innerHTML='<i class="fas fa-star"></i> '+score}
+  else{if(idx>=0)btns[idx].classList.add('wrong');btns[q.ans].classList.add('correct')}
+  const expEl=document.getElementById('explanation');
+  expEl.classList.remove('hidden');
+  expEl.innerHTML='<strong>✓ Зөв хариулт:</strong> '+q.choices[q.ans]+'<br><br>'+q.exp;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQuestion(){
+  currentQuestion++;
+  if(currentQuestion>=quizQuestions.length)showResult();
+  else showQuestion();
+}
+function showResult(){
+  clearInterval(timerInterval);
+  document.getElementById('quizActive').classList.add('hidden');
+  document.getElementById('quizResult').classList.remove('hidden');
+  const total=quizQuestions.length;
+  const pct=Math.round(score/total*100);
+  let icon,title,msg;
+  if(pct>=90){icon='🏆';title='Гайхалтай!';msg='Та физикийг гүн мэдэх болжээ!'}
+  else if(pct>=70){icon='🌟';title='Маш сайн!';msg='Физикийн мэдлэг тань сайн байна!'}
+  else if(pct>=50){icon='👍';title='Дундаж!';msg='Дахин давтаж сурвал бүр сайн болно.'}
+  else{icon='💪';title='Дахин оролдоорой!';msg='Физик хэцүү байна, тэвчвэл заавал сурна!'}
+  document.getElementById('resultIcon').textContent=icon;
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultScore').textContent=score+'/'+total;
+  document.getElementById('resultStats').innerHTML='<div class="result-stat"><div class="result-stat-num" style="color:var(--green)">'+score+'</div><div class="result-stat-lbl">Зөв</div></div><div class="result-stat"><div class="result-stat-num" style="color:var(--red)">'+(total-score)+'</div><div class="result-stat-lbl">Буруу</div></div><div class="result-stat"><div class="result-stat-num" style="color:var(--blue)">'+pct+'%</div><div class="result-stat-lbl">Оноо</div></div>';
+  document.getElementById('resultMessage').textContent=msg;
+  setTimeout(()=>{document.getElementById('resultBar').style.width=pct+'%'},200);
+  stats.totalQuizzes++;stats.totalCorrect+=score;stats.totalAnswered+=total;
+  stats.history.unshift({date:new Date().toLocaleString('mn-MN'),score,total,pct,cat:quizSettings.cat});
+  if(stats.history.length>20)stats.history=stats.history.slice(0,20);
+  saveStats();
+}
+function retryQuiz(){
+  document.getElementById('quizResult').classList.add('hidden');
+  document.getElementById('quizStart').classList.remove('hidden');
+}
+function renderStats(){
+  const accuracy=stats.totalAnswered>0?Math.round(stats.totalCorrect/stats.totalAnswered*100):0;
+  document.getElementById('statsGrid').innerHTML='<div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-num" style="color:var(--blue)">'+stats.totalQuizzes+'</div><div class="stat-lbl">Нийт тест</div></div><div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num" style="color:var(--green)">'+stats.totalCorrect+'</div><div class="stat-lbl">Нийт зөв</div></div><div class="stat-card"><div class="stat-icon">📊</div><div class="stat-num" style="color:var(--purple)">'+accuracy+'%</div><div class="stat-lbl">Нарийвчлал</div></div><div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-num" style="color:var(--orange)">'+stats.streak+'</div><div class="stat-lbl">Дараалал</div></div>';
+  const hist=document.getElementById('historyList');
+  if(!stats.history.length){hist.innerHTML='<div class="empty-state"><i class="fas fa-history"></i><p>Тест огт өгөөгүй байна</p></div>';return}
+  hist.innerHTML=stats.history.map(h=>{
+    const catName=h.cat==='all'?'Бүгд':(CATEGORIES.find(c=>c.id===h.cat)||{}).name||h.cat;
+    const color=h.pct>=70?'var(--green)':h.pct>=50?'var(--orange)':'var(--red)';
+    return '<div class="history-item"><div class="history-left"><div class="history-title">'+catName+' · '+h.score+'/'+h.total+' асуулт</div><div class="history-date">'+h.date+'</div></div><div class="history-score" style="color:'+color+';background:'+color.replace(')',',0.15)').replace('var(','rgba(').replace('--green','16,185,129').replace('--orange','245,158,11').replace('--red','239,68,68')+'">'+h.pct+'%</div></div>';
+  }).join('');
+}
+function clearStats(){
+  if(confirm('Статистик устгах уу?')){
+    stats={totalQuizzes:0,totalCorrect:0,totalAnswered:0,streak:0,lastDate:'',history:[]};
+    saveStats();renderStats();
+  }
+}
+const canvas=document.getElementById('particleCanvas');
+const ctx=canvas.getContext('2d');
+let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resizeCanvas();window.addEventListener('resize',resizeCanvas);
+function createParticle(){return{x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+0.5,dx:(Math.random()-0.5)*0.4,dy:(Math.random()-0.5)*0.4,alpha:Math.random()*0.6+0.2,color:'hsl('+(Math.random()*60+200)+',100%,70%)'}}
+for(let i=0;i<80;i++)particles.push(createParticle());
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.dx;p.y+=p.dy;
+    if(p.x<0||p.x>canvas.width)p.dx*=-1;
+    if(p.y<0||p.y>canvas.height)p.dy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color;ctx.globalAlpha=p.alpha;ctx.fill();
+  });
+  particles.forEach((p,i)=>{
+    for(let j=i+1;j<particles.length;j++){
+      const dx=p.x-particles[j].x,dy=p.y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<100){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle='#00d4ff';ctx.globalAlpha=(100-dist)/100*0.15;ctx.lineWidth=0.5;ctx.stroke()}
+    }
+  });
+  ctx.globalAlpha=1;requestAnimationFrame(animateParticles);
+}
+animateParticles();
+renderHome();
+populateQuizCategories();
+</script>
+</body>
+</html>
